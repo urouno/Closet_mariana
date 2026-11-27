@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF8F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161312" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mi clóset">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" href="icono.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<title>Mi clóset</title>
+<style>
+/* ============================================================
+   SISTEMA VISUAL · «Atelier»
+   - Lino cálido de fondo, tarjetas blancas con borde fino y
+     una sombra muy suave. Nada de grises fríos.
+   - Dos letras: Playfair Display (títulos, como revista) y
+     Plus Jakarta Sans (todo lo que se lee y se toca).
+   - Un color de marca (terracota, o el que elijas en Perfil)
+     para lo principal y lo seleccionado. Los demás colores son
+     los de tus prendas.
+   - Espacios en múltiplos de 8. Nada se mueve solo: solo hay
+     cambios de color al tocar (pensado para TDA).
+   ============================================================ */
+:root{
+  --bg:#FBF8F4; --surface:#FFFFFF; --well:#F4EFE9; --stage:#F1EBE3; --ink:#272422; --ink2:#5A504A; --ink3:#776C65; --line:#E6DFD6; --line2:#D6CCC1;
+  --swline:rgba(39,36,34,.14); --ojo:#AE3020; --ok:#4E6249;
+  --sage:#586953; --sage-w:#EBF0E8; --ochre:#8F631E; --ochre-w:#F8F0E1; --indigo:#3D4A5C; --indigo-w:#EAEEF3; --rose-w:#F8E9E4;
+  --accent:#8A3C2A; --accent-claro:#D9917D; --acc:var(--accent); --on-acc:#FFFFFF; --acc-rgb:138,60,42; --accc-rgb:217,145,125; --acc-w:rgba(var(--acc-rgb),.09); --acc-12:rgba(var(--acc-rgb),.35);
+  --sh1:0 1px 2px rgba(39,36,34,.04),0 4px 20px -4px rgba(39,36,34,.06);
+  --sh2:0 12px 32px -6px rgba(39,36,34,.14);
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f1:24px; --f2:20px; --f3:16px; --f4:13px; --f5:11px;
+  --tabs:68px;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#161312;--surface:#211D1B;--well:#2A2522;--stage:#2C2724;--ink:#F3EDE8;--ink2:#CFC5BE;--ink3:#ABA099;--line:#38312D;--line2:#4A423D;
+    --swline:rgba(255,255,255,.16);--ojo:#F0998B;--ok:#A9C29F;--sage:#A9C29F;--sage-w:rgba(169,194,159,.13);--ochre:#E3B36A;--ochre-w:rgba(227,179,106,.13);--indigo:#AEBBD0;--indigo-w:rgba(174,187,208,.13);--rose-w:rgba(240,153,139,.12);
+    --acc:var(--accent-claro);--on-acc:#1A1210;--acc-w:rgba(var(--accc-rgb),.14);--acc-12:transparent;--sh1:none;--sh2:0 12px 32px -6px rgba(0,0,0,.5)}
+}
+:root[data-theme="dark"]{--bg:#161312;--surface:#211D1B;--well:#2A2522;--stage:#2C2724;--ink:#F3EDE8;--ink2:#CFC5BE;--ink3:#ABA099;--line:#38312D;--line2:#4A423D;
+  --swline:rgba(255,255,255,.16);--ojo:#F0998B;--ok:#A9C29F;--sage:#A9C29F;--sage-w:rgba(169,194,159,.13);--ochre:#E3B36A;--ochre-w:rgba(227,179,106,.13);--indigo:#AEBBD0;--indigo-w:rgba(174,187,208,.13);--rose-w:rgba(240,153,139,.12);
+  --acc:var(--accent-claro);--on-acc:#1A1210;--acc-w:rgba(var(--accc-rgb),.14);--acc-12:transparent;--sh1:none;--sh2:0 12px 32px -6px rgba(0,0,0,.5)}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{min-height:100%;background:var(--bg);color:var(--ink);
+  font:400 var(--f3)/1.5 var(--sans);
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+/* Con una hoja abierta el fondo se queda quieto (overflow:hidden no basta en Safari de iPhone) */
+body.bloq{position:fixed;left:0;right:0;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;text-align:inherit}
+button,.btn,.fila,.pill,.chip,.cuadro,.opt,.fav,.tabs button{transition:background-color .15s,color .15s,box-shadow .15s,border-color .15s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:12px}
+input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px calc(var(--tabs) + env(safe-area-inset-bottom,0px) + 32px)}
+body.con-ctx .wrap{padding-bottom:calc(var(--tabs) + env(safe-area-inset-bottom,0px) + 112px)}
+
+/* Texto */
+.titulo{font-family:var(--serif);font-size:var(--f1);font-weight:600;line-height:1.15;letter-spacing:-.015em}
+.h2{font-family:var(--serif);font-size:var(--f2);font-weight:600;line-height:1.25;letter-spacing:-.005em}
+.h3{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.3;margin:20px 0 10px}
+.etq{display:block;font-size:var(--f5);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);line-height:1.4}
+.bajada{font-size:var(--f4);color:var(--ink2);margin-top:4px;line-height:1.45}
+.bajada::first-letter{text-transform:uppercase}
+.txt2{font-size:15px;color:var(--ink2)}
+.nota{font-size:var(--f4);color:var(--ink2);line-height:1.5}
+.ojo{color:var(--ojo)!important}
+
+/* Espacios: múltiplos de 8 */
+.mt1{margin-top:8px}.mt2{margin-top:16px}.mt3{margin-top:24px}
+
+/* Encabezado: marca + estado de guardado; luego el título de la pantalla */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0 8px}
+.marca{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{flex:none;width:36px;height:36px;border-radius:11px;background:var(--acc);color:var(--on-acc);display:inline-flex;align-items:center;justify-content:center}
+.logo svg{width:22px;height:22px}
+.marca b{display:block;font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.1;letter-spacing:-.01em}
+.marca small{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-top:2px}
+.cabeza{padding:4px 0 12px}
+.atras{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border-radius:20px;background:var(--surface);border:1px solid var(--line);font-size:var(--f4);font-weight:600;color:var(--ink2)}
+.atras svg{width:16px;height:16px}
+.estado{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:40px;min-height:40px;padding:0 11px;border:1px solid var(--line);border-radius:20px;
+  font-size:var(--f4);font-weight:600;color:var(--ink2);background:var(--surface)}
+.estado svg{width:17px;height:17px}
+.estado[data-estado="pendiente"]{color:var(--ojo);border-color:var(--ojo)}
+.estado[data-estado="ok"]{color:var(--ok);border-color:var(--ok)}
+
+/* Control segmentado */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:var(--well);border:1px solid var(--line)}
+.seg button{min-height:38px;border-radius:10px;font-size:15px;font-weight:600;color:var(--ink2);text-align:center;padding:0 8px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--sh1),0 0 0 1px var(--line)}
+.barra-modo{display:flex;gap:8px;align-items:stretch}
+.barra-modo .seg{flex:1}
+.ajustes{flex:none;width:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;color:var(--ink);position:relative}
+.ajustes svg{width:22px;height:22px}
+.ajustes[data-on="1"]::after{content:"";position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--surface)}
+
+/* Píldoras con desplazamiento horizontal (estilos, filtros, familias) */
+.rotulo{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;min-height:24px}
+.rotulo .link{min-height:28px;font-size:var(--f4)}
+.pills{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;margin:4px -16px 0;padding:2px 16px 4px;scroll-padding:0 16px}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px 0 10px;border-radius:18px;background:var(--surface);border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.pill small{font-size:12px;font-weight:600;color:var(--ink3)}
+.pill[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.pill[aria-pressed="true"] small{color:inherit;opacity:.8}
+.pill[aria-pressed="true"] .bolitas i{box-shadow:0 0 0 2px var(--acc),inset 0 0 0 1px rgba(255,255,255,.25)}
+.pill .bolitas i{width:15px;height:15px}
+.pill .bolitas i+i{margin-left:-5px}
+.pill.simple{padding:0 14px}
+
+/* Línea con texto y una acción secundaria */
+.linea{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px}
+.linea .txt2{min-width:0}
+.link{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600;color:var(--acc);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);flex:none}
+.link.peligro{color:var(--ojo)}
+.acciones{display:flex;flex-wrap:wrap;column-gap:24px;margin-top:8px}
+
+/* Tarjeta y listas */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--sh1)}
+.card.pozo{background:var(--well);box-shadow:none}
+.lista{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--sh1)}
+.lista.plana{border:0;border-radius:0;border-top:1px solid var(--line);margin:16px -16px -16px;background:transparent;box-shadow:none}
+.fila{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 16px;width:100%;text-align:left}
+.fila+.fila{border-top:1px solid var(--line)}
+.fila .tx{flex:1;min-width:0}
+.fila .fin{flex:none;display:flex;align-items:center;gap:8px;color:var(--ink3)}
+.fila .fin svg{width:18px;height:18px}
+.fila .abre{display:flex;align-items:center;gap:14px;flex:1;min-width:0;min-height:44px;text-align:left}
+.fila.off .abre{opacity:.5}
+.fila.actual,.fila.recien{background:var(--acc-w)}
+.fila.hecha .sub{color:var(--ok)}
+.fila .valor{color:var(--ink2);text-align:right}
+button.fila:active,.fila .abre:active{background:var(--well)}
+.fila .etq{margin-bottom:1px}
+.flecha{font-size:22px;line-height:1;color:var(--ink3)}
+.nm{display:block;font-weight:600;line-height:1.35}
+.sub{display:block;font-size:var(--f4);color:var(--ink2);line-height:1.4;margin-top:2px}
+.ico-fila{flex:none;width:40px;height:40px;border-radius:12px;background:var(--acc-w);color:var(--acc);display:inline-flex;align-items:center;justify-content:center}
+.ico-fila svg{width:21px;height:21px}
+
+/* Muestra de color de una prenda: el color con el ícono de su tipo encima */
+.sw40{flex:none;width:46px;height:46px;border-radius:13px;box-shadow:inset 0 0 0 1px var(--swline);position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;
+  background-image:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%,rgba(0,0,0,.08))}
+.sw40 i,.dot i,.swg i{position:absolute;top:0;right:0;bottom:0;width:50%}
+.sw40 svg,.swg svg{position:relative;z-index:1;width:24px;height:24px;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sw40 svg{width:22px;height:22px}
+.none{background:transparent!important;box-shadow:none!important;border:1.5px dashed var(--line2)!important;color:var(--ink3)}
+.none svg{stroke:var(--ink3)!important}
+.estrella{font-size:var(--f4);margin-left:4px;color:var(--ochre)}
+
+/* Etiquetas de estado (Disponible, En pausa, No la tienes…) */
+.badge{display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:0 8px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;vertical-align:middle}
+.badge.ok{background:var(--sage-w);color:var(--sage)}
+.badge.pausa{background:var(--indigo-w);color:var(--indigo)}
+.badge.oro{background:var(--ochre-w);color:var(--ochre)}
+.badge.acc{background:var(--acc-w);color:var(--acc)}
+.badge.gris{background:var(--well);color:var(--ink3)}
+.badge.alerta{background:var(--rose-w);color:var(--ojo)}
+
+/* Botones: el principal es el único con color lleno */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 24px;border-radius:14px;font-size:16px;font-weight:700;text-align:center}
+.btn.prim{background:var(--acc);color:var(--on-acc);box-shadow:0 6px 16px -6px var(--acc-12)}
+.btn.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line2)}
+.btn.chico{width:auto;min-height:40px;padding:0 14px;border-radius:12px;font-size:14px}
+.btn:active{filter:brightness(.92)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.hecho{background:var(--sage-w);color:var(--sage);border:1px solid transparent;opacity:1}
+.btn svg{width:20px;height:20px}
+.pila{display:flex;flex-direction:column;gap:8px;margin-top:24px}
+
+/* Interruptor */
+.switch{flex:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative}
+.switch i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:left .15s}
+.switch[aria-checked="true"]{background:var(--sage)}
+.switch[aria-checked="true"] i{left:23px}
+
+/* Barra de progreso */
+.barra{height:8px;border-radius:4px;background:var(--well);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.barra i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--ochre),var(--acc))}
+
+/* Medidor de contraste: tu contraste (marca) contra el del outfit (punto) */
+.medidor{margin-top:6px}
+.medidor .pista{position:relative;height:10px;border-radius:5px;background:var(--well);box-shadow:inset 0 0 0 1px var(--line);margin:24px 0 6px}
+.medidor .lleno{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#BF8832,var(--acc))}
+.medidor .pto{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--surface);border:3px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.medidor .meta{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--ink)}
+.medidor .meta::before{content:"Tú";position:absolute;top:-4px;left:50%;transform:translate(-50%,-100%);font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--ink);white-space:nowrap}
+.medidor .esc{display:flex;justify-content:space-between;font-size:10.5px;font-weight:600;color:var(--ink3)}
+.medidor .esc span{flex:1;text-align:center}
+.medidor .esc .es{color:var(--ink);font-weight:700}
+
+/* Figura del outfit (el «avatar» de la ropa) sobre su escenario */
+.escena{position:relative;display:flex;justify-content:center;align-items:flex-start;padding:12px 0 10px;border-radius:16px;background:var(--stage);
+  background-image:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-theme="dark"] .escena{background-image:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.05),rgba(255,255,255,0) 70%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .escena{background-image:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.05),rgba(255,255,255,0) 70%)}}
+.look{display:grid;grid-template-columns:140px minmax(0,1fr);gap:14px;align-items:start}
+.look>*{min-width:0}
+.fig{display:flex;flex-direction:column;align-items:center;width:128px;position:relative}
+.fig .lentes{width:56px;height:24px;margin-bottom:6px}
+.fig .tela{background-image:linear-gradient(170deg,rgba(255,255,255,.18),rgba(255,255,255,0) 45%,rgba(0,0,0,.10))}
+.f-top{width:120px;height:104px;border-radius:34px 34px 10px 10px;display:flex;overflow:hidden;box-shadow:inset 0 0 0 1px var(--swline);position:relative}
+.f-top .ly{width:26%;position:relative}
+.f-top .izq{box-shadow:inset -1px 0 0 rgba(0,0,0,.2)}
+.f-top .der{box-shadow:inset 1px 0 0 rgba(0,0,0,.2)}
+.f-top .tp{flex:1}
+.f-top .cuello{position:absolute;left:50%;top:-1px;width:34px;height:12px;margin-left:-17px;border-radius:0 0 17px 17px;background:var(--stage);box-shadow:inset 0 -1px 0 var(--swline)}
+.f-top .w{position:absolute;right:8px;bottom:12px;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.18),inset 0 0 0 2.5px rgba(255,255,255,.35)}
+.f-belt{width:112px;height:9px;box-shadow:inset 0 0 0 1px var(--swline);position:relative}
+.f-belt b{position:absolute;left:50%;top:-1px;width:13px;height:11px;margin-left:-6.5px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.25),inset 0 0 0 2px rgba(0,0,0,.12)}
+.f-pant{width:112px;height:120px;display:flex;gap:8px}
+.f-pant i{flex:1;border-radius:0 0 5px 5px;box-shadow:inset 0 0 0 1px var(--swline);background-image:linear-gradient(90deg,rgba(0,0,0,0) 48%,rgba(0,0,0,.10) 50%,rgba(0,0,0,0) 52%),linear-gradient(170deg,rgba(255,255,255,.14),rgba(255,255,255,0) 45%,rgba(0,0,0,.10))}
+.f-sock{width:112px;height:8px;display:flex;justify-content:space-around;padding:0 8px}
+.f-sock i{width:36px;box-shadow:inset 0 1px 0 rgba(0,0,0,.22),inset 0 0 0 1px var(--swline)}
+.f-shoe{width:120px;display:flex;justify-content:space-between;position:relative}
+.f-shoe::after{content:"";position:absolute;left:4px;right:4px;bottom:-6px;height:6px;border-radius:50%;background:rgba(39,36,34,.12);filter:blur(2px)}
+.f-shoe i{width:52px;height:17px;border-radius:8px 13px 5px 5px;box-shadow:inset 0 0 0 1px var(--swline),inset 0 -3px 0 rgba(0,0,0,.16)}
+.f-shoe i:first-child{border-radius:13px 8px 5px 5px}
+.lec+.lec{margin-top:14px}
+.lec .nm{margin-top:2px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.duo figure{display:flex;flex-direction:column;align-items:center;gap:6px}
+.duo .escena{width:100%}
+.duo figcaption{font-size:var(--f5);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+@media (max-width:360px){.look{grid-template-columns:1fr}}
+
+/* Tarjeta del outfit */
+.outfit-card{margin-top:12px;padding:12px 14px}
+.outfit-card .cab-out{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.outfit-card .lista.plana{margin:12px -14px -12px}
+.outfit-card .lista.plana .fila{min-height:52px;padding:6px 14px}
+.pz .fin .candado{display:inline-flex;align-items:center;gap:4px;font-size:var(--f5);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--acc)}
+.pz .fin .candado svg{width:15px;height:15px}
+
+/* Aviso amable con una acción (sugerencias) */
+.consejo{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--ochre-w);color:var(--ink)}
+.consejo>svg{flex:none;width:22px;height:22px;color:var(--ochre);margin-top:1px}
+.consejo .tx{flex:1;min-width:0;font-size:14px;line-height:1.45}
+.consejo .link{min-height:32px;margin-top:4px;color:var(--ink)}
+
+/* Armar: pasos */
+.paso{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);margin:4px -16px 0;padding:10px 16px 8px;border-bottom:1px solid var(--line)}
+.paso .linea{margin-top:0}
+.rail{display:flex;gap:4px;margin-top:6px}
+.rail button{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;padding:4px 0}
+.rail button small{display:block;max-width:100%;padding:0 2px;font-size:10.5px;font-weight:600;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail .ahora{background:var(--acc-w)}
+.rail .ahora small{color:var(--acc);font-weight:700}
+.dot{width:28px;height:28px;border-radius:50%;border:1.5px dashed var(--line2);position:relative;overflow:hidden;background:var(--surface)}
+.dot.lleno{border:0;box-shadow:inset 0 0 0 1px var(--swline)}
+.dot.salto{opacity:.4;border-style:solid}
+.rail .ahora .dot{outline:2px solid var(--acc);outline-offset:2px}
+.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:10px;margin-top:12px}
+.opt{display:block;width:100%;height:100%;text-align:left;border-radius:18px;background:var(--surface);border:1px solid var(--line);padding:8px 8px 10px;box-shadow:var(--sh1)}
+.swg{display:flex;align-items:center;justify-content:center;height:82px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--swline);position:relative;overflow:hidden;
+  background-image:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%,rgba(0,0,0,.08))}
+.swg .hex{position:absolute;left:8px;bottom:6px;z-index:1;font-size:10px;font-weight:700;letter-spacing:.06em}
+.opt .nm{margin:10px 4px 0;font-size:15px}
+.opt .sub{margin:2px 4px 0}
+.opt.sel{border-color:var(--acc);box-shadow:0 0 0 1.5px var(--acc),var(--sh1)}
+.opt.sel .sub{color:var(--acc);font-weight:700}
+.opt.off{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+/* Favoritos */
+.favs{display:grid;grid-template-columns:1fr;gap:12px;margin-top:10px}
+.fav{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh1);overflow:hidden}
+.fav .abre-fav{display:grid;grid-template-columns:112px 1fr;gap:14px;width:100%;padding:12px;text-align:left;align-items:start}
+.fav .abre-fav:active{background:var(--well)}
+.fav .lam{height:150px;padding:12px 0 8px;display:flex;justify-content:center;align-items:flex-start;overflow:hidden;gap:0}
+.fav .lam .fig{flex:none;transform:scale(.5);transform-origin:top center;margin:0 -32px}
+.fav .lam.dos .fig{transform:scale(.38);margin:0 -40px}
+.fav .info{min-width:0;padding-top:2px}
+.fav .info>span{display:block}
+.fav .info>.paleta-mini{display:flex}
+.fav .info>.bitacora{display:-webkit-box}
+.fav .info .h2{font-size:19px;margin-top:8px}
+.fav .info .sub{margin-top:4px}
+.fav .paleta-mini{display:flex;gap:4px;margin-top:10px}
+.fav .paleta-mini i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--swline)}
+.fav .bitacora{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--well);font-size:13px;line-height:1.45;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fav .pie-fav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.fav .pie-fav .nota{display:flex;align-items:center;gap:6px}
+.fav .pie-fav .nota svg{width:15px;height:15px}
+
+/* Perfil */
+.heroe{position:relative;overflow:hidden}
+.heroe .estacion{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.15;margin-top:6px;letter-spacing:-.01em}
+.datos3{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:12px}
+.datos3>div{padding:8px 10px;border-radius:12px;background:var(--well);text-align:center}
+.datos3 .etq{font-size:10px}
+.datos3 b{display:block;font-size:14px;font-weight:700;margin-top:2px;line-height:1.3}
+.estrellas{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;margin:10px -16px 0;padding:0 16px 2px}
+.estrellas::-webkit-scrollbar{display:none}
+.estrellas button{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;font-size:11.5px;font-weight:600;color:var(--ink2);text-align:center;line-height:1.25}
+.estrellas button b{width:56px;height:56px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--swline)}
+.evitar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.evitar span{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px 0 6px;border-radius:15px;background:var(--well);font-size:12.5px;font-weight:600;color:var(--ink2)}
+.evitar span i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--swline);position:relative;overflow:hidden}
+.evitar span i::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--ojo) calc(50% - 1px),var(--ojo) calc(50% + 1px),transparent calc(50% + 1px))}
+.paleta{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:12px 8px;padding:12px}
+.pal{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:var(--f4);line-height:1.25;color:var(--ink2);text-align:center}
+.pal b{width:48px;height:48px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--swline);position:relative;overflow:hidden}
+.pal.sel b{outline:2px solid var(--acc);outline-offset:3px}
+.pal.sel{color:var(--ink);font-weight:700}
+.pal.no b::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--ojo) calc(50% - 1px),var(--ojo) calc(50% + 1px),transparent calc(50% + 1px))}
+.colores{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.colores button{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--swline)}
+.colores button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
+.reglas{list-style:none;padding:8px 16px}
+.reglas li{padding:8px 0;color:var(--ink2)}
+.reglas li+li{border-top:1px solid var(--line)}
+.reglas b{color:var(--ink);font-weight:600}
+.probador-card{display:flex;gap:14px;align-items:center;width:100%;text-align:left;margin-top:12px;padding:14px 16px;border-radius:20px;background:var(--acc);color:var(--on-acc);box-shadow:var(--sh1)}
+.probador-card .ico-fila{background:rgba(255,255,255,.16);color:inherit;width:44px;height:44px;border-radius:14px}
+.probador-card .tx{flex:1;min-width:0}
+.probador-card .nm{font-family:var(--serif);font-size:19px}
+.probador-card .sub{color:inherit;opacity:.85}
+.probador-card .flecha{color:inherit;opacity:.8}
+.claves{list-style:none;counter-reset:c}
+.claves li{counter-increment:c;display:flex;gap:14px;align-items:flex-start;padding:14px 16px}
+.claves li+li{border-top:1px solid var(--line)}
+.claves li::before{content:counter(c);flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc-w);color:var(--acc);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+
+/* Inventario */
+.resumen-inv{padding:12px 14px}
+.resumen-inv .cab-res{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.resumen-inv .grande{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1}
+.resumen-inv .grande small{font-family:var(--sans);font-size:13.5px;font-weight:600;color:var(--ink2);margin-left:6px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stats>div{padding:8px 10px;border-radius:12px;background:var(--well);display:flex;align-items:baseline;gap:6px}
+.stats b{font-size:16px;font-weight:700;line-height:1.2}
+.stats span{font-size:12px;color:var(--ink2)}
+.familias{display:flex;gap:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;margin:10px -16px 0;padding:2px 16px 4px}
+.familias::-webkit-scrollbar{display:none}
+.familias button{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:58px;font-size:11.5px;font-weight:600;color:var(--ink2);text-align:center;line-height:1.2}
+.familias button b{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--swline);position:relative;overflow:hidden}
+.familias button b i{position:absolute;top:0;right:0;bottom:0;width:50%}
+.familias button[aria-pressed="true"]{color:var(--acc);font-weight:700}
+.familias button[aria-pressed="true"] b{outline:2px solid var(--acc);outline-offset:2px}
+.mini-sw{display:inline-flex;flex:none;width:68px}
+.mini-sw i{width:22px;height:22px;border-radius:7px;box-shadow:0 0 0 2px var(--surface),inset 0 0 0 1px var(--swline)}
+.mini-sw i+i{margin-left:-7px}
+.seccion-compra{margin-top:14px}
+.seccion-compra .cab-sec{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.seccion-compra .cab-sec .h2{font-size:19px}
+
+/* Formularios */
+.campo{display:block;margin-top:16px}
+.campo>span{display:block;font-size:var(--f4);font-weight:600;color:var(--ink2);margin-bottom:8px}
+.campo input[type=text],.campo input[type=url],.campo input[type=search],.campo textarea,.campo select,.buscar input{
+  width:100%;min-height:50px;background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:12px 16px;font-size:var(--f3);-webkit-appearance:none;appearance:none}
+.campo input:focus,.campo textarea:focus,.campo select:focus,.buscar input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-w)}
+.campo textarea{min-height:96px;resize:vertical}
+.campo select,.fila select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23776C65' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-size:12px 8px;background-position:right 16px center;padding-right:40px}
+.fila select{-webkit-appearance:none;appearance:none;font-size:15px;min-height:40px;max-width:52vw;background-color:var(--well);border:1px solid var(--line);border-radius:10px;padding:8px 40px 8px 12px}
+.color-in{display:grid;grid-template-columns:56px 1fr;gap:8px}
+.color-in input[type=color]{width:56px;height:50px;border:1px solid var(--line2);border-radius:14px;background:var(--surface);padding:4px}
+.buscar{position:relative;display:block;margin-top:10px}
+.buscar svg{position:absolute;left:15px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--ink3);pointer-events:none}
+.buscar input{min-height:44px;padding:10px 14px 10px 44px;border-radius:22px}
+details.mas{margin-top:24px}
+details.mas>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px;font-weight:600;cursor:pointer;border-top:1px solid var(--line);padding-top:8px}
+details.mas>summary::-webkit-details-marker{display:none}
+details.mas[open]>summary .flecha{transform:rotate(90deg)}
+details.mas.lec-det{margin-top:12px}
+details.mas.lec-det>summary{min-height:40px;padding:6px 0;font-size:var(--f4);color:var(--ink2)}
+details.mas.lec-det .lec:first-of-type{margin-top:8px}
+
+/* Probador de color */
+.lienzo{position:relative;margin-top:16px;border-radius:16px;overflow:hidden;background:var(--well)}
+.lienzo canvas{display:block;width:100%;height:auto}
+.mira{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.5),0 4px 12px rgba(0,0,0,.3);pointer-events:none}
+
+/* Vacíos */
+.vacio{margin-top:24px;padding:28px 20px;border:1px dashed var(--line2);border-radius:20px;background:var(--surface);color:var(--ink2);text-align:center}
+.vacio .h2{color:var(--ink);margin-bottom:8px}
+.vacio .btn{margin-top:16px}
+
+/* Barra de acciones (encima de las pestañas) */
+.ctx{position:fixed;left:0;right:0;bottom:calc(var(--tabs) + env(safe-area-inset-bottom,0px));z-index:6;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 16px}
+.ctx .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px;min-height:56px}
+.ctx .btn{flex:1}
+.ctx .pista{flex:1;font-size:var(--f4);font-weight:600;color:var(--ink2);text-align:center}
+.cuadro{flex:none;min-width:52px;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line2);background:var(--surface);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.cuadro svg{width:22px;height:22px}
+.cuadro[aria-pressed="true"]{color:var(--acc);border-color:var(--acc);background:var(--acc-w)}
+.cuadro[aria-pressed="true"] svg{fill:currentColor}
+.cuadro[disabled]{opacity:.4;pointer-events:none}
+.cuadro:active{background:var(--well)}
+
+/* Pestañas */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tabs)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--ink3);text-align:center}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabs .ic{display:inline-flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px}
+.tabs button[aria-current="page"]{color:var(--acc);font-weight:700}
+.tabs button[aria-current="page"] .ic{background:var(--acc-w)}
+.tabs button[aria-current="page"] svg{stroke-width:2.1}
+.tabs .marca-lado{display:none}
+
+/* Hoja inferior: aparece sin animación */
+.velo{position:fixed;inset:0;z-index:20;background:rgba(39,36,34,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.hoja{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:90%;max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);border-radius:24px 24px 0 0;box-shadow:var(--sh2)}
+.hoja .in{max-width:560px;margin:0 auto;padding:0 16px}
+.hoja .tope{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px;padding:8px 16px;touch-action:none}
+.hoja .tope.con-linea{border-bottom:1px solid var(--line)}
+.asa{width:40px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 8px}
+.cab{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px}
+.cab h2{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.25;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cerrar{flex:none;width:40px;height:40px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center}
+.cerrar svg{width:18px;height:18px}
+.hoja .cuerpo{padding:8px 0 calc(24px + env(safe-area-inset-bottom,0px))}
+.hoja .pie{position:sticky;bottom:0;z-index:2;background:var(--bg);border-top:1px solid var(--line);margin:0 -16px;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.hoja .pie+.cuerpo,.hoja .cuerpo:has(+.pie){padding-bottom:24px}
+.hoja .pz-cab{display:flex;align-items:center;gap:14px;padding:4px 0}
+.hoja .pz-cab .sw40{width:56px;height:56px;border-radius:14px}
+.hoja .pz-cab .sw40 svg{width:26px;height:26px}
+.hoja .mt3{margin-top:14px}
+
+/* Aviso breve: aparece y desaparece, sin moverse */
+.toast{position:fixed;left:16px;right:16px;margin:0 auto;max-width:480px;bottom:calc(var(--tabs) + env(safe-area-inset-bottom,0px) + 16px);z-index:30;
+  display:none;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:var(--sh2)}
+body.con-ctx .toast{bottom:calc(var(--tabs) + env(safe-area-inset-bottom,0px) + 88px)}
+.toast.ver{display:flex}
+.toast button{flex:none;min-height:32px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+
+/* Estilos de combinación */
+.bolitas{display:inline-flex;flex:none}
+.bolitas i{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 2px var(--surface),inset 0 0 0 1px var(--swline)}
+.bolitas i+i{margin-left:-6px}
+.bolitas.grandes i{width:32px;height:32px}
+.bolitas.grandes i+i{margin-left:-8px}
+.pasos-lista{list-style:none;margin-top:8px}
+.pasos-lista li{position:relative;padding:4px 0 4px 24px;color:var(--ink2)}
+.pasos-lista li::before{content:"";position:absolute;left:4px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.estilo-card+.estilo-card{margin-top:16px}
+.fila[disabled]{opacity:.45}
+
+/* Indicadores: cuántos outfits da una prenda y etiquetas cortas (tipo de combinación, disponibles) */
+.cuenta{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;min-height:44px;padding:4px 6px;border-radius:12px;background:var(--well);line-height:1.15;text-align:center;color:var(--ink)}
+.cuenta b{font-size:var(--f3);font-weight:700}
+.cuenta small{font-size:10.5px;font-weight:600;color:var(--ink2)}
+.cuenta.cero{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.cuenta.cero,.cuenta.cero small{color:var(--ink3)}
+.cuenta.suma{background:var(--ochre-w);color:var(--ochre)}
+.cuenta.suma small{color:var(--ochre)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border-radius:16px;background:var(--well);font-size:var(--f4);font-weight:600;color:var(--ink);white-space:nowrap}
+.chip .bolitas i{width:14px;height:14px;box-shadow:0 0 0 2px var(--well),inset 0 0 0 1px var(--swline)}
+.chip .bolitas i+i{margin-left:-4px}
+button.chip{background:var(--sage-w);color:var(--sage)}
+button.chip .bolitas i{box-shadow:0 0 0 2px var(--sage-w),inset 0 0 0 1px var(--swline)}
+.lec .chip{margin-top:6px;white-space:normal;text-align:left;padding:6px 12px;line-height:1.3}
+.hoja:focus{outline:none}
+
+/* Con ratón: las cosas que se pueden tocar responden al pasar el cursor */
+@media (hover:hover){
+  button.fila:not([disabled]):hover,.fila .abre:hover,.fav .abre-fav:hover,.cuadro:hover,.cerrar:hover,.estado:hover,.ajustes:hover,.atras:hover{background:var(--well)}
+  .btn:hover{filter:brightness(.95)}
+  .btn.sec:hover{background:var(--well);filter:none}
+  .link:hover{text-decoration-color:currentColor}
+  .tabs button:hover,.seg button:hover{color:var(--ink)}
+  .tabs button[aria-current="page"]:hover{color:var(--acc)}
+  .pill:not([aria-pressed="true"]):hover{border-color:var(--ink3);color:var(--ink)}
+  .opt:not(.off):not(.sel):hover{border-color:var(--line2);box-shadow:var(--sh2)}
+  .pal:hover,.familias button:hover,.estrellas button:hover{color:var(--ink)}
+  .rail button:not(.ahora):hover{background:var(--well)}
+  .probador-card:hover{filter:brightness(1.05)}
+}
+
+/* Pantalla mediana: más ancho y la hoja como ventana centrada */
+@media (min-width:700px){
+  .favs{grid-template-columns:1fr 1fr}
+}
+@media (min-width:900px){
+  :root{--f1:30px;--f2:21px}
+  html{scrollbar-gutter:stable}
+  .wrap,.ctx .in,.tabs .in{max-width:760px}
+  .cabeza{padding:12px 0 20px}
+  .rotulo{margin-top:20px}
+  .outfit-card{margin-top:20px;padding:16px}
+  .outfit-card .lista.plana{margin:16px -16px -16px}
+  .swg{height:96px}
+  .hoja{max-width:640px;inset:0;margin:auto;height:fit-content;max-height:86vh;max-height:86dvh;border-radius:24px}
+  .hoja .pie{padding-bottom:16px}
+  .asa{display:none}
+  .hoja .tope{padding-top:16px}
+  .fila select{max-width:320px}
+  .pills{margin:8px 0 0;padding:2px 0 4px;flex-wrap:wrap}
+  .familias,.estrellas{margin-left:0;margin-right:0;padding-left:0;padding-right:0;flex-wrap:wrap}
+}
+
+/* Computadora: menú a la izquierda, contenido amplio y el outfit en dos columnas */
+@media (min-width:1000px){
+  :root{--lado:248px}
+  #app{padding-left:var(--lado)}
+  .tabs{top:0;right:auto;width:var(--lado);border-top:0;border-right:1px solid var(--line);padding:24px 16px;background:var(--surface)}
+  .tabs .marca-lado{display:flex;padding:0 8px 28px}
+  .tabs .in{display:flex;flex-direction:column;gap:4px;height:auto;max-width:none}
+  .tabs button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 12px 0 4px;border-radius:14px;font-size:15px;text-align:left}
+  .tabs .ic{width:40px}
+  .tabs button[aria-current="page"]{background:var(--acc-w)}
+  .tabs button[aria-current="page"] .ic{background:transparent}
+  .top .marca{visibility:hidden}
+  .wrap{max-width:900px;padding:0 40px 48px}
+  body.con-ctx .wrap{padding-bottom:136px}
+  .top{padding-top:24px}
+  .ctx{left:var(--lado);bottom:0;padding:8px 40px}
+  .ctx .in{max-width:820px}
+  .toast{left:calc(var(--lado) + 16px);bottom:24px}
+  body.con-ctx .toast{bottom:96px}
+  .favs{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+  #pantalla .outfit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:start}
+  #pantalla .outfit .lista.plana{margin:0;border:1px solid var(--line);border-radius:16px}
+  .paso{top:0;margin:8px -40px 0;padding:16px 40px 10px}
+}
+
+/* Primera vez */
+#setup{max-width:560px;margin:0 auto;padding:10vh 16px 48px}
+#setup .logo{width:56px;height:56px;border-radius:16px;margin-bottom:24px}
+#setup .logo svg{width:34px;height:34px}
+#setup .err{color:var(--ojo);margin-top:16px;min-height:24px}
+#setup ol{margin:24px 0 0 24px;color:var(--ink2);display:flex;flex-direction:column;gap:8px}
+</style>
+<noscript><style>#app,#setup{display:none!important}.nojs{max-width:520px;margin:32px auto;padding:16px;border:1px solid var(--line);border-radius:16px;color:var(--ink2)}.nojs b{color:var(--ink)}</style></noscript>
+</head>
+<body>
+<noscript><div class="nojs"><b>Abre esta página en Safari.</b><br>La vista previa del teléfono (Archivos, WhatsApp, correo) no ejecuta la app.</div></noscript>
+
+<!-- Primera vez: pedir la URL del Apps Script -->
+<section id="setup" hidden>
+  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.2V6.6a1.9 1.9 0 1 0-1.9-1.9"/><path d="M12 7.2 3.9 12.6a1.2 1.2 0 0 0 .7 2.2h14.8a1.2 1.2 0 0 0 .7-2.2L12 7.2z"/><circle cx="8.4" cy="19" r="1.25" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.25" fill="currentColor" stroke="none" opacity=".75"/><circle cx="15.6" cy="19" r="1.25" fill="currentColor" stroke="none" opacity=".5"/></svg></span>
+  <p class="etq">Paso único</p>
+  <h1 class="titulo mt1">Conecta tu hoja</h1>
+  <p class="txt2 mt2">Pega la URL de tu Apps Script. Se guarda en este teléfono y no se vuelve a pedir.</p>
+  <label class="campo"><span>URL de la aplicación web</span>
+    <input type="url" id="setup-url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+  <p class="err" id="setup-err" role="alert"></p>
+  <div class="pila" style="margin-top:8px">
+    <button class="btn prim" id="setup-ok" type="button">Conectar</button>
+    <button class="btn sec" id="setup-cancel" type="button" hidden>Cancelar</button>
+  </div>
+  <ol>
+    <li>En tu hoja: Extensiones → Apps Script.</li>
+    <li>Implementar → Administrar implementaciones.</li>
+    <li>Copia la URL que termina en <b>/exec</b>.</li>
+  </ol>
+</section>
+
+<div id="app" hidden>
+  <main class="wrap" id="pantalla"></main>
+  <div class="ctx" id="ctx" hidden><div class="in" id="ctx-in"></div></div>
+  <nav class="tabs" aria-label="Secciones"><div class="marca marca-lado"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.2V6.6a1.9 1.9 0 1 0-1.9-1.9"/><path d="M12 7.2 3.9 12.6a1.2 1.2 0 0 0 .7 2.2h14.8a1.2 1.2 0 0 0 .7-2.2L12 7.2z"/><circle cx="8.4" cy="19" r="1.25" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.25" fill="currentColor" stroke="none" opacity=".75"/><circle cx="15.6" cy="19" r="1.25" fill="currentColor" stroke="none" opacity=".5"/></svg></span><div><b>Mi clóset</b><small>Tu estilista de color</small></div></div><div class="in" id="tabs">
+    <button type="button" data-tab="hoy"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></svg></span>Hoy</button>
+    <button type="button" data-tab="armar"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.5 3.5l1.7 4.6 4.6 1.7-4.6 1.7-1.7 4.6-1.7-4.6-4.6-1.7 4.6-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>Armar</button>
+    <button type="button" data-tab="favoritos"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7.2-4.5-7.2-9.8A4.1 4.1 0 0 1 12 7.7a4.1 4.1 0 0 1 7.2 2.5C19.2 15.5 12 20 12 20z"/></svg></span>Favoritos</button>
+    <button type="button" data-tab="inventario"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4.5" y="3" width="15" height="17" rx="2"/><path d="M12 3v17M9.6 10.5v2M14.4 10.5v2M6.5 20v1.2M17.5 20v1.2"/></svg></span>Inventario</button>
+    <button type="button" data-tab="perfil"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3.8a8.2 8.2 0 0 0 0 16.4c1.1 0 1.7-.8 1.7-1.7 0-.9-.7-1.3-.7-2.1 0-.9.7-1.5 1.6-1.5h2a3.8 3.8 0 0 0 3.6-3.8c0-4-3.7-7.3-8.2-7.3z"/><circle cx="7.6" cy="11.2" r=".9"/><circle cx="10" cy="7.6" r=".9"/><circle cx="14.4" cy="7.7" r=".9"/></svg></span>Perfil</button>
+  </div></nav>
+</div>
+
+<div class="velo" id="velo" hidden></div>
+<div class="hoja" id="hoja" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="hoja-titulo" hidden><div class="in" id="hoja-in"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* ============================================================
+   MI CLÓSET
+   Este archivo solo trae interfaz y lógica. Todos los datos
+   (prendas, combinaciones, reglas, perfil, favoritos) viven en
+   Google Sheets y llegan por la API de Apps Script.
+
+   1. Almacén local y API        4. Estado de la interfaz
+   2. Motor de combinaciones     5. Pantallas
+   3. Análisis de color          6. Acciones y arranque
+   ============================================================ */
+
+/* ============================================================
+   1. ALMACÉN LOCAL Y API
+   ============================================================ */
+const K = { url: 'micloset.url', datos: 'micloset.datos', cola: 'micloset.cola' };
+const ls = {
+  get(k){ try { const v = localStorage.getItem(k); return v == null ? null : JSON.parse(v); } catch (e) { return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const hexOk = h => /^#[0-9a-f]{6}$/i.test(String(h || ''));
+const mismoHex = (a, b) => String(a || '').toUpperCase() === String(b || '').toUpperCase();
+const fill = c => c && hexOk(c.hex) ? `background:${c.hex}` : '';
+const half = c => c && hexOk(c.hex2) ? `<i style="background:${c.hex2}"></i>` : '';
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+const si = v => v === true || v === 'true' || v === 'TRUE';
+const corto = n => String(n || '').split(' / ')[0].replace(/\s*\(.*?\)\s*/g, '').trim();
+const LOGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.2V6.6a1.9 1.9 0 1 0-1.9-1.9"/><path d="M12 7.2 3.9 12.6a1.2 1.2 0 0 0 .7 2.2h14.8a1.2 1.2 0 0 0 .7-2.2L12 7.2z"/><circle cx="8.4" cy="19" r="1.25" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.25" fill="currentColor" stroke="none" opacity=".75"/><circle cx="15.6" cy="19" r="1.25" fill="currentColor" stroke="none" opacity=".5"/></svg>';
+
+let API = ls.get(K.url);          // URL de implementación del Apps Script (se pide una sola vez)
+let D = null;                     // última copia de los datos de Google Sheets
+let cola = ls.get(K.cola);        // cambios hechos en la app que aún no llegan a Google Sheets
+if (!Array.isArray(cola)) cola = [];
+let enVuelo = 0, enviando = false, cargando = false, promesaVaciar = null, genDatos = 0, relojSync;
+let guardadoHasta = 0;            // hasta cuándo se muestra «✓ Guardado» arriba
+
+async function pedir(url, opciones){
+  const ctl = new AbortController(), reloj = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const r = await fetch(url, Object.assign({ redirect: 'follow', signal: ctl.signal }, opciones));
+    const texto = await r.text();
+    try { return JSON.parse(texto); } catch (e) { throw new Error('NO_JSON'); }
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('TIEMPO');
+    if (e.message === 'NO_JSON') throw e;
+    throw new Error('RED');
+  } finally { clearTimeout(reloj); }
+}
+/* Google Sheets → app */
+const apiLeer = (url, accion) => pedir(url + (url.indexOf('?') < 0 ? '?' : '&') + 'action=' + accion + '&t=' + Date.now(), { method: 'GET' });
+/* App → Google Sheets. Se envía como text/plain para que el navegador no haga la consulta previa (preflight) que Apps Script no contesta. */
+const apiEscribir = cuerpo => pedir(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo) });
+
+const ERRORES = {
+  NO_JSON: 'La URL respondió, pero no como la API de Mi clóset. Revisa que termine en /exec y que el acceso sea «Cualquier usuario».',
+  RED: 'No se pudo conectar. Revisa tu conexión a internet.',
+  TIEMPO: 'Google tardó demasiado en responder. Intenta de nuevo.',
+  DATOS: 'Los datos de tu hoja llegaron incompletos y no se pudieron leer. Se conservó la copia anterior.'
+};
+const textoError = e => (navigator.onLine === false && e && (e.message === 'RED' || e.message === 'TIEMPO'))
+  ? 'Sin conexión. Puedes seguir usando la app; tus cambios se envían cuando vuelva la señal.'
+  : ERRORES[e && e.message] || ('Google Sheets respondió: ' + ((e && e.message) || 'error desconocido'));
+const datosValidos = d => !!d && d.ok === true && ['categorias', 'prendas', 'combinaciones', 'reglas', 'perfil'].every(k => Array.isArray(d[k]));
+const guardar = () => ls.set(K.datos, D);
+
+const normalizar = d => { if (!Array.isArray(d.evitar)) d.evitar = []; if (!Array.isArray(d.favoritos)) d.favoritos = []; return d; };
+/* Si los datos nuevos vienen dañados, la app se queda con los que ya tenía en vez de quedar en blanco */
+function usarDatos(d){
+  normalizar(d); d.cuando = Date.now();
+  const antes = D; D = d;
+  try { construir(); }
+  catch (e) { console.error(e); D = antes; if (antes) { try { construir(); } catch (e2) {} } throw new Error('DATOS'); }
+  guardar(); sincronizarAzar(); az.listo = false; revalidar();
+}
+
+/* Cada cambio se aplica al instante en pantalla y se manda a Google Sheets.
+   Si no hay señal, se queda en la cola (guardada en el teléfono) y se reintenta.
+   Si Google contesta, el cambio sale de la cola aunque lo haya rechazado: así un
+   cambio imposible (por ejemplo, de una prenda que ya borraste) no bloquea la app. */
+function encolar(op){
+  genDatos++;
+  const ult = cola.length > enVuelo ? cola[cola.length - 1] : null;
+  if (ult && (op.action === 'prenda.update' || op.action === 'favorito.update') && ult.action === op.action && ult.id === op.id) Object.assign(ult.cambios, op.cambios);
+  else if (ult && op.action === 'perfil.set' && ult.action === op.action && ult.clave === op.clave) ult.valor = op.valor;
+  else cola.push(op);
+  ls.set(K.cola, cola); guardar(); vaciar();
+}
+function vaciar(){
+  if (promesaVaciar) return promesaVaciar;
+  if (!cola.length || !API) { pintarSync(); return Promise.resolve(!cola.length); }
+  promesaVaciar = (async () => {
+    enviando = true;
+    let ok = true;
+    try {
+      while (cola.length && API) {
+        enVuelo = cola.length; pintarSync();
+        const lote = cola.slice(0, enVuelo);
+        let r = null;
+        try { r = await apiEscribir(lote.length === 1 ? lote[0] : { action: 'batch', ops: lote }); }
+        catch (e) { r = null; }   // sin señal, sin respuesta o respuesta rara: se queda en la cola
+        if (!r) { ok = false; break; }
+        cola = cola.slice(lote.length); ls.set(K.cola, cola);
+        const rechazos = r.ok !== true ? [{ error: r.error || 'error desconocido', n: lote.length }]
+          : (r.resultados || []).filter(x => x && x.ok === false).map(x => ({ error: x.error || 'error desconocido', n: 1 }));
+        if (rechazos.length) {
+          const n = rechazos.reduce((a, x) => a + x.n, 0);
+          toast(`Google Sheets rechazó ${plural(n, 'cambio', 'cambios')} (${rechazos[0].error}). Se descartó; pulsa Actualizar para ver tu hoja.`, 7000);
+        }
+      }
+    } finally {
+      enviando = false; enVuelo = 0; promesaVaciar = null;
+    }
+    if (ok) { guardadoHasta = Date.now() + 2500; clearTimeout(relojSync); relojSync = setTimeout(pintarSync, 2600); }
+    pintarSync(); return ok;
+  })();
+  return promesaVaciar;
+}
+function descartarCola(){
+  if (enviando) { toast('Espera a que termine el envío en curso.'); return; }
+  if (!cola.length) return;
+  if (!confirm(`¿Descartar ${plural(cola.length, 'cambio que no se ha enviado', 'cambios que no se han enviado')}? Lo que haya en tu hoja de Google se queda como está.`)) return;
+  cola = []; ls.set(K.cola, cola); pintarSync(); actualizar();
+}
+/* Botón «Actualizar datos»: primero sube lo pendiente, luego trae todo de Google Sheets. */
+async function actualizar(){
+  if (cargando) return;
+  cargando = true; pintarSync();
+  try {
+    await vaciar();
+    if (cola.length) { toast(plural(cola.length, 'cambio no se pudo enviar', 'cambios no se pudieron enviar') + '. Siguen en el teléfono.', 7000, { texto: 'Descartar', fn: descartarCola }); return; }
+    const g0 = genDatos;
+    let d = await apiLeer(API, 'load');
+    if (!datosValidos(d)) throw new Error((d && d.error) || 'NO_JSON');
+    if (genDatos !== g0) {
+      await vaciar();
+      if (cola.length) { toast('Hiciste cambios mientras se actualizaba; pulsa Actualizar cuando se envíen.', 5000); return; }
+      d = await apiLeer(API, 'load');
+      if (!datosValidos(d)) throw new Error((d && d.error) || 'NO_JSON');
+    }
+    usarDatos(d); cargando = false; render(); toast(avisos.length ? '✓ Datos actualizados, con ' + plural(avisos.length, 'aviso', 'avisos') + ' en Perfil' : '✓ Datos actualizados');
+  } catch (e) { toast(textoError(e), 5000); }
+  finally { cargando = false; pintarSync(); }
+}
+
+/* ============================================================
+   2. MOTOR DE COMBINACIONES
+   Tres conjuntos de outfits reales:
+     PERSONAL   = combinaciones de tu análisis
+     TRABAJO    = playera de uniforme + base que armoniza con ella
+     COMBINADOS = misma base válida para la playera de trabajo
+                  y para la de cambio a la vez
+   Se arma con las hojas de Google Sheets y después se filtra
+   por inventario.
+   ============================================================ */
+const SIN_CAPA = 'sin-capa';
+const CAMPOS = ['trabajo', 'superior', 'pantalon', 'zapatos', 'cinturon', 'capa', 'accesorios'];
+const BASE_KEYS = ['pantalon', 'zapatos', 'cinturon', 'capa', 'accesorios'];
+let pref = {}, CAT = {}, FUENTE = {}, IDX = {}, PID = {}, R = {};
+let TODOS = { personal: [], trabajo: [], combinados: [] }, PERSONAL = [], TRABAJO = [], COMBINADOS = [], avisos = [];
+
+const baseKey = o => BASE_KEYS.map(k => o[k]).join('|');
+const clave = o => CAMPOS.map(k => o[k] || '').join('|');
+const igual = (a, b, k) => (a[k] || null) === (b[k] || null);
+function unicos(lista){ const visto = new Set(), out = []; for (const o of lista){ const k = clave(o); if (!visto.has(k)){ visto.add(k); out.push(o); } } return out; }
+
+function construir(){
+  avisos = [];
+  pref = {}; D.perfil.forEach(r => { pref[r.clave] = r.valor; });
+  if (pref.contraste && NIV_CONTRASTE.indexOf(String(pref.contraste)) < 0)
+    avisos.push(`Perfil: «contraste» dice «${pref.contraste}»; debe ser Bajo, Medio, Medio-alto o Alto. Mientras tanto se usa Medio-alto.`);
+  CAT = {}; D.categorias.forEach(c => { c.usa_inventario = c.usa_inventario !== false && c.usa_inventario !== 'FALSE'; CAT[c.clave] = c; });
+  FUENTE = {}; IDX = {}; PID = {}; CAMPOS.forEach(k => { FUENTE[k] = []; IDX[k] = {}; });
+  D.prendas.forEach((p, i) => {
+    p.ord = i; p.tengo = si(p.tengo); p.disponible = !(p.disponible === false || p.disponible === 'FALSE');
+    if (!FUENTE[p.categoria]) { avisos.push(`Prendas: «${p.id}» tiene una categoría que no existe (${p.categoria}).`); return; }
+    if (PID[p.id]) { avisos.push(`Prendas: el id «${p.id}» está repetido; se usa el primero.`); return; }
+    FUENTE[p.categoria].push(p); IDX[p.categoria][p.id] = p; PID[p.id] = p;
+  });
+  const sinCapa = { id: SIN_CAPA, categoria: 'capa', nombre: 'Sin capa', hex: '', nota: 'Sin chamarra, suéter ni sobrecamisa.', ord: 1e6, fija: true };
+  FUENTE.capa.push(sinCapa); IDX.capa[SIN_CAPA] = sinCapa;
+
+  /* Hoja Reglas: pares «si → entonces». El comodín * solo vale en accesorios_por_cinturon. */
+  R = { cinturon: {}, acc: {}, uniPant: {}, uniCapa: {}, invisibles: {} };
+  const TIPOS = { cinturon_por_zapato: ['cinturon', 'zapatos', 'cinturon'], accesorios_por_cinturon: ['acc', 'cinturon', 'accesorios'],
+                  uniforme_pantalon: ['uniPant', 'trabajo', 'pantalon'], uniforme_capa: ['uniCapa', 'trabajo', 'capa'] };
+  D.reglas.forEach((r, i) => {
+    if (r.tipo === 'calcetines_invisibles') { R.invisibles[r.si] = true; return; }
+    const t = TIPOS[r.tipo];
+    if (!t) { avisos.push(`Reglas, fila ${i + 2}: tipo desconocido «${r.tipo}».`); return; }
+    if (r.si === '*' && r.tipo !== 'accesorios_por_cinturon') { avisos.push(`Reglas, fila ${i + 2}: el comodín * solo funciona en accesorios_por_cinturon; esta regla no se usa.`); return; }
+    if ((r.si !== '*' && !IDX[t[1]][r.si]) || !IDX[t[2]][r.entonces]) { avisos.push(`Reglas, fila ${i + 2}: «${r.si}» o «${r.entonces}» no existe en Prendas.`); return; }
+    (R[t[0]][r.si] ||= []).push(r.entonces);
+  });
+  const accPara = b => R.acc[b] || R.acc['*'] || [];
+
+  /* Hoja Combinaciones */
+  const combos = D.combinaciones.map((c, i) => {
+    if (c.activa === false || c.activa === 'FALSE') return null;
+    const zap = [c.zapato_1, c.zapato_2].filter(Boolean);
+    const mal = [['superior', c.superior], ['pantalon', c.pantalon], ['capa', c.capa]].concat(zap.map(z => ['zapatos', z])).filter(([k, id]) => id && !IDX[k][id]);
+    if (!c.superior || !c.pantalon || !zap.length || mal.length) {
+      avisos.push(`Combinaciones, fila ${i + 2}: ` + (mal.length ? `«${mal[0][1]}» no existe en Prendas.` : 'falta superior, pantalón o zapato.'));
+      return null;
+    }
+    return { superior: c.superior, pantalon: c.pantalon, zapatos: zap, capa: c.capa || null };
+  }).filter(Boolean);
+
+  /* Reglas que faltan: sin ellas las combinaciones desaparecen en silencio */
+  const zapUsados = new Set(); combos.forEach(c => c.zapatos.forEach(z => zapUsados.add(z)));
+  zapUsados.forEach(z => { if (!R.cinturon[z]) avisos.push(`Reglas: el zapato «${z}» no tiene cinturón (cinturon_por_zapato); las combinaciones con él no aparecen.`); });
+  const cintUsados = new Set(); Object.values(R.cinturon).forEach(l => l.forEach(b => cintUsados.add(b)));
+  cintUsados.forEach(b => { if (!accPara(b).length) avisos.push(`Reglas: el cinturón «${b}» no tiene accesorios (accesorios_por_cinturon) y no hay regla *; sus combinaciones no aparecen.`); });
+
+  const personal = unicos(combos.flatMap(c => c.zapatos.flatMap(z => (R.cinturon[z] || []).flatMap(b => accPara(b).flatMap(a =>
+    (c.capa ? [c.capa, SIN_CAPA] : [SIN_CAPA]).map(k => ({ trabajo: null, superior: c.superior, pantalon: c.pantalon, zapatos: z, cinturon: b, capa: k, accesorios: a })))))));
+
+  /* Lo que el análisis dice que va con cada pantalón */
+  const ZAP = {}, CAPA = {};
+  combos.forEach(c => { (ZAP[c.pantalon] ||= new Set()); c.zapatos.forEach(z => ZAP[c.pantalon].add(z)); (CAPA[c.pantalon] ||= new Set()); if (c.capa) CAPA[c.pantalon].add(c.capa); });
+  const trabajo = unicos(FUENTE.trabajo.flatMap(u => (R.uniPant[u.id] || []).flatMap(p => [...(ZAP[p] || [])].flatMap(z => (R.cinturon[z] || []).flatMap(b => accPara(b).flatMap(a =>
+    [...(R.uniCapa[u.id] || []).filter(k => CAPA[p] && CAPA[p].has(k)), SIN_CAPA].map(k => ({ trabajo: u.id, superior: null, pantalon: p, zapatos: z, cinturon: b, capa: k, accesorios: a }))))))));
+
+  const porBase = {};
+  personal.forEach(o => (porBase[baseKey(o)] ||= []).push(o.superior));
+  const combinados = trabajo.flatMap(t => (porBase[baseKey(t)] || []).map(s => Object.assign({}, t, { superior: s })));
+
+  TODOS = { personal, trabajo, combinados }; memoEstilo = {};
+  aplicarInventario(); aplicarColor();
+}
+
+/* Inventario: «tengo» + «disponible» deciden qué entra a los outfits */
+const controla = k => !!CAT[k] && CAT[k].usa_inventario !== false;
+const laTengo = (k, id) => !id || id === SIN_CAPA || !controla(k) || !!(IDX[k][id] && IDX[k][id].tengo && IDX[k][id].disponible);
+const hay = (k, id) => !si(pref.solo_inventario) || laTengo(k, id);
+const estricto = o => CAMPOS.every(k => laTengo(k, o[k]));
+function aplicarInventario(){
+  const ok = o => CAMPOS.every(k => hay(k, o[k]));
+  PERSONAL = TODOS.personal.filter(ok); TRABAJO = TODOS.trabajo.filter(ok); COMBINADOS = TODOS.combinados.filter(ok);
+  memoCuenta = null;
+}
+/* Por prenda: en cuántos outfits completos va hoy («hace»), cuántos más saldrían si la tuvieras
+   disponible («abre») y en cuántos aparece en total («uso»). Se recalcula al cambiar el inventario. */
+let memoCuenta = null;
+function cuentas(){
+  if (memoCuenta) return memoCuenta;
+  const hace = {}, abre = {}, uso = {};
+  for (const o of TODOS.personal.concat(TODOS.trabajo)) {
+    const ids = [], falta = [];
+    for (const k of CAMPOS) { const id = o[k]; if (!id || id === SIN_CAPA) continue; ids.push(id); uso[id] = (uso[id] || 0) + 1; if (!laTengo(k, id)) falta.push(id); }
+    if (!falta.length) ids.forEach(id => { hace[id] = (hace[id] || 0) + 1; });
+    else if (falta.length === 1) abre[falta[0]] = (abre[falta[0]] || 0) + 1;
+  }
+  return (memoCuenta = { hace, abre, uso });
+}
+/* Los tipos de combinación que salen hoy con una prenda, con cuántos outfits cada uno */
+function tiposDePrenda(p){
+  const n = {}, k = p.categoria;
+  const sumar = (lista, m) => lista.forEach(o => { if (o[k] === p.id && estricto(o)) { const e = estiloDe(o, m); n[e] = (n[e] || 0) + 1; } });
+  sumar(TODOS.personal, 'normal'); sumar(TODOS.trabajo, 'trabajo');
+  return ESTILOS.filter(e => n[e.id]).map(e => ({ e, n: n[e.id] }));
+}
+/* El conjunto de outfits del que sale un outfit dado */
+const poolDe = (m, o) => m === 'normal' ? PERSONAL : (o && o.superior ? COMBINADOS : TRABAJO);
+/* Para cambiar una sola parte: qué otras opciones caben y cuál es el outfit más parecido con cada una.
+   «cambia» dice qué más tendría que moverse (por ejemplo, el cinturón al cambiar de zapatos). */
+function alternativas(m, o, k, fijas, estilo){
+  const pool = porEstilo(poolDe(m, o), m, estilo).filter(x => fijas.every(f => f === k || igual(x, o, f)));
+  const mejor = {};
+  pool.forEach(x => {
+    const c = x[k]; if (!c) return;
+    const n = CAMPOS.filter(f => f !== k && igual(x, o, f)).length;
+    if (!mejor[c] || n > mejor[c].n) mejor[c] = { x, n };
+  });
+  return FUENTE[k].filter(p => mejor[p.id]).map(p => ({ p, x: mejor[p.id].x, cambia: CAMPOS.filter(f => f !== k && !igual(mejor[p.id].x, o, f)) }));
+}
+
+/* ============================================================
+   3. ANÁLISIS DE COLOR EN LA LÓGICA
+   - Contraste: diferencia de luminosidad (L* de CIELAB) entre la
+     prenda de arriba y el pantalón (o la capa, si contrasta más),
+     comparada con tu contraste personal (Perfil → contraste).
+   - Nivel: los colores estrella pesan más en el azar.
+   - Probador: distancia de color (ΔE, CIELAB) contra tu paleta.
+   ============================================================ */
+const memoLab = {};
+let memoLabN = 0;
+function lab(hex){
+  if (!hexOk(hex)) return [50, 0, 0];
+  if (memoLab[hex]) return memoLab[hex];
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+  const f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  const fx = f((r * .4124 + g * .3576 + b * .1805) / .95047), fy = f(r * .2126 + g * .7152 + b * .0722), fz = f((r * .0193 + g * .1192 + b * .9505) / 1.08883);
+  const res = [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+  if (memoLabN < 500) { memoLab[hex] = res; memoLabN++; }
+  return res;
+}
+const luz = hex => lab(hex)[0];
+const dE = (a, b) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+const NIV_CONTRASTE = ['Bajo', 'Medio', 'Medio-alto', 'Alto'];
+const metaContraste = () => { const i = NIV_CONTRASTE.indexOf(String(pref.contraste || '')); return i < 0 ? 2 : i; };
+function contraste(o, cat){
+  const t = IDX[cat][o[cat]], p = IDX.pantalon[o.pantalon], k = o.capa && o.capa !== SIN_CAPA ? IDX.capa[o.capa] : null;
+  if (!t || !p || !hexOk(t.hex) || !hexOk(p.hex)) return null;
+  let d = Math.abs(luz(t.hex) - luz(p.hex));
+  if (k && hexOk(k.hex)) d = Math.max(d, Math.abs(luz(t.hex) - luz(k.hex)));
+  const i = d < 18 ? 0 : d < 38 ? 1 : d < 58 ? 2 : 3;
+  return { d, i, nombre: NIV_CONTRASTE[i], dist: Math.abs(i - metaContraste()) };
+}
+/* Peso en el azar: más para colores estrella, menos para los de «con moderación» */
+function peso(o, m){
+  let w = 1;
+  if (si(pref.azar_nivel)) {
+    const n = o.superior && IDX.superior[o.superior] ? Number(IDX.superior[o.superior].nivel) || 0 : 0;
+    w *= n >= 5 ? 3 : n === 4 ? 2 : n === 3 ? 1.2 : n > 0 ? .8 : 1;
+    const k = o.capa !== SIN_CAPA ? IDX.capa[o.capa] : null;
+    if (k && Number(k.nivel) >= 5) w *= 1.25;
+  }
+  if (si(pref.azar_contraste)) { const c = contraste(o, m === 'trabajo' ? 'trabajo' : 'superior'); if (c) w *= [1.6, 1.25, .85, .6][c.dist]; }
+  return w;
+}
+function elegirConPeso(lista, m){
+  const pesos = lista.map(o => peso(o, m));
+  let r = Math.random() * pesos.reduce((a, b) => a + b, 0);
+  for (let j = 0; j < lista.length; j++) { r -= pesos[j]; if (r <= 0) return lista[j]; }
+  return lista[lista.length - 1];
+}
+/* Si el outfit va sin capa y queda por debajo de tu contraste, busca la capa compatible que más lo sube. */
+function sugerenciaCapa(m, o, estilo){
+  if (!o || o.capa !== SIN_CAPA) return null;
+  const cat = m === 'trabajo' ? 'trabajo' : 'superior', base = contraste(o, cat);
+  if (!base || base.i >= metaContraste()) return null;
+  let mejor = null;
+  porEstilo(poolDe(m, o), m, estilo).forEach(x => {
+    if (x.capa === SIN_CAPA || !CAMPOS.every(k => k === 'capa' || igual(x, o, k))) return;
+    const c = contraste(x, cat);
+    if (c && c.i > base.i && (!mejor || c.d > mejor.c.d)) mejor = { capa: IDX.capa[x.capa], x, c };
+  });
+  return mejor;
+}
+function mezclar(a, b, t){
+  const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16));
+  return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+function aplicarColor(){
+  const h = hexOk(pref.color_app) ? pref.color_app : '#8A3C2A', st = document.documentElement.style, cl = mezclar(h, '#FFFFFF', .48);
+  const rgb = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)).join(',');
+  st.setProperty('--accent', h); st.setProperty('--accent-claro', cl); st.setProperty('--acc-rgb', rgb(h)); st.setProperty('--accc-rgb', rgb(cl));
+}
+/* Probador: qué tan cerca está un color de tu paleta y de lo que ya tienes */
+function evaluarColor(hex){
+  const sup = (FUENTE.superior || []).filter(c => hexOk(c.hex));
+  const lista = sup.map(c => ({ c, d: dE(hex, c.hex), evitar: false }))
+    .concat(D.evitar.filter(e => hexOk(e.hex)).map(c => ({ c, d: dE(hex, c.hex), evitar: true })))
+    .sort((a, b) => a.d - b.d);
+  const parecido = D.prendas.filter(p => PID[p.id] === p && p.tengo && hexOk(p.hex)).map(p => ({ p, d: dE(hex, p.hex) })).filter(x => x.d < 10).sort((a, b) => a.d - b.d);
+  return { lista, parecido };
+}
+
+/* ------------------------------------------------------------
+   ESTILOS DE COMBINACIÓN (teoría del color)
+   Cada outfit se clasifica con los colores de sus piezas
+   grandes: arriba (o playera de trabajo), capa, pantalón y
+   zapatos. Se mide el tono (matiz) y la intensidad (croma) en
+   el espacio LCh, que se parece a como el ojo ve el color.
+   - Neutros: negro, blanco, grises, crudo, marino muy oscuro,
+     beige/arena/caqui/camel/cafés y la piel café del calzado.
+   - Con tono: todo lo demás.
+   ------------------------------------------------------------ */
+const ESTILOS = [
+  { id: 'neutra', nombre: 'Neutra', que: 'Solo colores neutros: negro, blanco, gris, marino, crudo, beige, camel y cafés.',
+    como: ['Combina claro con oscuro para no perder definición en la cara.', 'Juega con texturas (punto, mezclilla, piel) para que no se vea plano.', 'Es la base más fácil de combinar y la más formal.'], ej: ['#1F2A44', '#EDE6D6', '#4B2E1F'] },
+  { id: 'acento', nombre: 'Neutra con un acento', que: 'Todo neutro y un solo color protagonista.',
+    como: ['Pon el color cerca de la cara, de preferencia uno de tus colores estrella.', 'Regla 60-30-10: 60 % un neutro base, 30 % otro neutro y 10 % el color.', 'Repite el acento solo si es exactamente el mismo tono.'], ej: ['#C8B38A', '#556B2F', '#4B2E1F'] },
+  { id: 'mono', nombre: 'Monocromática', que: 'Un mismo color en varias claridades (tono sobre tono).',
+    como: ['Mezcla un tono claro, uno medio y uno oscuro del mismo color.', 'Cambia texturas para que las prendas no se fundan.', 'Alarga la figura: se ve limpio y elegante.'], ej: ['#2F4F3A', '#556B2F', '#8A9A5B'] },
+  { id: 'analoga', nombre: 'Análoga', que: 'Colores vecinos en el círculo cromático, como verde y azul petróleo, o terracota y mostaza.',
+    como: ['Deja que un color domine y el vecino acompañe.', 'Funciona mejor con colores de intensidad parecida.', 'Agrega un neutro (pantalón o calzado) para dar descanso.'], ej: ['#556B2F', '#2E6B5E', '#1F5560'] },
+  { id: 'complementaria', nombre: 'Complementaria', que: 'Colores opuestos en el círculo: azul con terracota o camel, verde con vino.',
+    como: ['Uno domina y el opuesto queda como acento.', 'En tu paleta úsalos profundos o apagados; nunca los dos brillantes.', 'Separa los dos colores con un neutro.'], ej: ['#1F5560', '#A0522D', '#C8B38A'] },
+  { id: 'triadica', nombre: 'Triádica', que: 'Tres colores repartidos en el círculo, como mostaza, vino y petróleo.',
+    como: ['Uno manda; los otros dos van en piezas más chicas.', 'Usa versiones apagadas para que no se vea disfrazado.', 'Complétala con calzado neutro.'], ej: ['#B8862B', '#6D1F2A', '#1F5560'] },
+  { id: 'bloques', nombre: 'Bloques de color', que: 'Dos o más colores sin relación cercana, en bloques lisos.',
+    como: ['Prendas lisas, sin estampados.', 'Cuida que los colores tengan intensidad parecida.', 'Es la más atrevida: mejor para días casuales.'], ej: ['#6D1F2A', '#2E6B5E', '#C8B38A'] }
+];
+const ESTILO = {}; ESTILOS.forEach(e => { ESTILO[e.id] = e; });
+function lch(hex){
+  const [L, a, b] = lab(hex); let h = Math.atan2(b, a) * 180 / Math.PI; if (h < 0) h += 360;
+  return { L, C: Math.hypot(a, b), h };
+}
+/* Tres grupos: 'puro' (negro, blanco, grises, crudo, marino, carbón),
+   'tierra' (beige, caqui, camel, cafés, piel de zapato) y 'color'. */
+function grupoColor(p, k){
+  const { L, C, h } = lch(p.hex), calido = h >= 35 && h <= 100;
+  if (C < 12) return 'puro';
+  if (L < 28 && C < 30) return 'puro';
+  if (calido && C < 34) return 'tierra';
+  if ((k === 'zapatos' || k === 'cinturon') && calido && C < 50) return 'tierra';
+  return 'color';
+}
+const difH = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+/* El arco más corto del círculo que contiene todos los tonos */
+function arco(hs){
+  if (hs.length < 2) return 0;
+  const s = hs.slice().sort((a, b) => a - b); let hueco = 0;
+  s.forEach((h, i) => { const g = i === s.length - 1 ? s[0] + 360 - h : s[i + 1] - h; if (g > hueco) hueco = g; });
+  return 360 - hueco;
+}
+function esTriada(hs){
+  if (hs.length !== 3) return false;
+  const s = hs.slice().sort((a, b) => a - b);
+  return s.every((h, i) => { const g = i === 2 ? s[0] + 360 - h : s[i + 1] - h; return g >= 85 && g <= 155; });
+}
+let memoEstilo = {};
+function estiloDe(o, m){
+  if (!o) return '';
+  const key = m + '|' + clave(o); if (memoEstilo[key]) return memoEstilo[key];
+  const cara = m === 'trabajo' ? 'trabajo' : 'superior', piezas = [];
+  [cara, 'capa', 'pantalon', 'zapatos'].forEach(k => {
+    const p = o[k] && o[k] !== SIN_CAPA ? IDX[k][o[k]] : null;
+    if (p && hexOk(p.hex)) piezas.push({ k, c: lch(p.hex), g: grupoColor(p, k) });
+  });
+  /* Los tonos tierra son neutros si van solos, pero cuentan como color al lado de una prenda con color
+     (por ejemplo, petróleo con camel es complementaria; olivo con caqui, análoga). */
+  const color = piezas.filter(x => x.g === 'color'), tonales = piezas.filter(x => x.g !== 'puro');
+  const hs = tonales.map(x => x.c.h), arcoT = arco(hs);
+  let e;
+  if (!color.length) e = 'neutra';
+  else if (tonales.length >= 2 && arcoT <= 25) e = 'mono';
+  else if (tonales.length === 1) e = 'acento';
+  else if (arcoT <= 75) e = 'analoga';
+  else if (esTriada(hs)) e = 'triadica';
+  else if (hs.some((h, i) => hs.some((g, j) => j > i && difH(h, g) >= 140))) e = 'complementaria';
+  else if (color.length === 1) e = 'acento';
+  else e = 'bloques';
+  return (memoEstilo[key] = e);
+}
+const porEstilo = (lista, m, e) => e ? lista.filter(o => estiloDe(o, m) === e) : lista;
+function contarEstilos(lista, m){ const n = {}; lista.forEach(o => { const e = estiloDe(o, m); n[e] = (n[e] || 0) + 1; }); return n; }
+
+/* ============================================================
+   4. ESTADO DE LA INTERFAZ
+   ============================================================ */
+let tab = 'hoy';
+let modo = 'normal';        // 'normal' | 'trabajo'
+let sel = {};               // {categoria: id}
+let orden = [];             // orden en que se eligieron (para revalidar)
+let sinCambio = false;      // decidió no usar playera de cambio
+let vista = null;           // categoría abierta o 'final'
+let historial = [];
+let az = { modo: 'normal', playera: '', cambio: true, capa: 'Indistinto', actual: null, recientes: [], total: 0, nota: '', listo: false, fijas: [] };
+let invVista = 'tengo', invBuscar = '';
+let favFiltro = 'todos', favOrden = 'recientes';
+let perfSel = null;         // color tocado en la paleta de Perfil
+let verOff = false;         // en Armar: mostrar también las opciones que no combinan
+/* Estilo de combinación elegido en Hoy y en Armar ('' = cualquiera). Se recuerda solo en este teléfono. */
+const K_ESTILO = 'micloset.estilos';
+let estiloHoy = '', estiloArmar = '';
+(function(){ const g = ls.get(K_ESTILO) || {}; estiloHoy = ESTILO[g.hoy] ? g.hoy : ''; estiloArmar = ESTILO[g.armar] ? g.armar : ''; })();
+const guardarEstilos = () => ls.set(K_ESTILO, { hoy: estiloHoy, armar: estiloArmar });
+function cats(){
+  const base = D.categorias.filter(c => FUENTE[c.clave]).map(c => ({ key: c.clave, label: c.nombre, q: c.pregunta, n: [c.singular, c.plural] }));
+  if (modo === 'normal') return base.filter(c => c.key !== 'trabajo');
+  return base.map(c => c.key === 'superior' ? Object.assign({}, c, { label: 'Cambio', q: '¿A qué playera te cambias después?', n: ['playera de cambio', 'playeras de cambio'], opcional: true }) : c);
+}
+const conjuntoBase = s => modo === 'normal' ? PERSONAL : (s.superior ? COMBINADOS : TRABAJO);
+const conjunto = s => porEstilo(conjuntoBase(s), modo, estiloArmar);
+const conjuntoTodo = s => modo === 'normal' ? TODOS.personal : (s.superior ? TODOS.combinados : TODOS.trabajo);
+const coincide = (o, s) => { for (const k in s) if (s[k] != null && o[k] !== s[k]) return false; return true; };
+const filtrar = s => conjunto(s).filter(o => coincide(o, s));
+const total = () => filtrar(sel).length;
+const completo = () => cats().every(c => c.opcional || sel[c.key]);
+const sinOutfits = () => !(modo === 'normal' ? PERSONAL : TRABAJO).length;
+const primeraObligatoria = () => { const c = cats().find(c => !sel[c.key] && !c.opcional); return c ? c.key : 'final'; };
+const nOut = n => plural(n, 'outfit posible', 'outfits posibles');
+const outfitDeSel = () => { const o = {}; CAMPOS.forEach(k => { o[k] = sel[k] || null; }); return o; };
+const subir = () => window.scrollTo(0, 0);
+const etiquetaDe = (m, k) => k === 'trabajo' ? 'Playera de trabajo' : k === 'superior' && m === 'trabajo' ? 'Playera de cambio' : CAT[k] ? CAT[k].nombre : k;
+const NOM_CAMPO = { trabajo: 'playera de trabajo', superior: 'arriba', pantalon: 'pantalón', zapatos: 'zapatos', cinturon: 'cinturón', capa: 'capa', accesorios: 'accesorios' };
+const nomCampo = (m, k) => k === 'superior' && m === 'trabajo' ? 'playera de cambio' : NOM_CAMPO[k] || k;
+
+function opciones(k){
+  const otras = Object.assign({}, sel); delete otras[k];
+  const esCambio = modo === 'trabajo' && k === 'superior';
+  const libre = (esCambio ? COMBINADOS : conjuntoBase(otras)).filter(o => coincide(o, otras));
+  const pool = porEstilo(libre, modo, estiloArmar);
+  const poolTodo = (esCambio ? TODOS.combinados : conjuntoTodo(otras)).filter(o => coincide(o, otras));
+  const cuenta = {}, cuentaTodo = {}, cuentaLibre = {};
+  pool.forEach(o => { cuenta[o[k]] = 1; }); poolTodo.forEach(o => { cuentaTodo[o[k]] = 1; }); libre.forEach(o => { cuentaLibre[o[k]] = 1; });
+  const motivo = c => !cuentaTodo[c.id] ? 'No combina' : !laTengo(k, c.id) ? (c.tengo ? 'No disponible' : 'No la tienes') : cuentaLibre[c.id] ? 'Es de otro estilo' : 'Falta con qué usarla';
+  const lista = FUENTE[k].map(c => ({ c, ok: !!cuenta[c.id], motivo: cuenta[c.id] ? '' : motivo(c) }));
+  const prio = k === 'superior' ? (a, b) => ((Number(b.c.nivel) || 0) - (Number(a.c.nivel) || 0)) || (a.c.ord - b.c.ord) : (a, b) => a.c.ord - b.c.ord;
+  lista.sort((a, b) => (b.ok - a.ok) || prio(a, b));
+  return { lista, disponibles: lista.filter(x => x.ok).length, hayOtras: Object.keys(otras).length > 0 };
+}
+function siguiente(desde){
+  const cs = cats(), i0 = cs.findIndex(c => c.key === desde);
+  for (let s = 1; s <= cs.length; s++){
+    const c = cs[(i0 + s + cs.length) % cs.length];
+    if (!sel[c.key] && !(c.opcional && sinCambio)) return c.key;
+  }
+  return 'final';
+}
+function ir(v, push = true){ if (push && vista && vista !== v) historial.push(vista); vista = v; verOff = false; render(); subir(); }
+function elegir(k, id){
+  if (sel[k] === id) { delete sel[k]; orden = orden.filter(x => x !== k); render(); return; }
+  sel[k] = id; orden = orden.filter(x => x !== k); orden.push(k);
+  if (k === 'superior') sinCambio = false;
+  const nx = siguiente(k);
+  ir(nx === 'final' && !completo() ? primeraObligatoria() : nx);
+}
+/* Conserva lo elegido que siga siendo compatible, en el orden en que se eligió.
+   Se usa al cambiar de modo, al actualizar datos y al cambiar el inventario. */
+function revalidar(){
+  const nuevo = {}, validas = cats().map(c => c.key);
+  for (const k of orden){
+    if (sel[k] == null || validas.indexOf(k) < 0 || !IDX[k][sel[k]]) continue;
+    nuevo[k] = sel[k]; if (!filtrar(nuevo).length) delete nuevo[k];
+  }
+  sel = nuevo; orden = orden.filter(k => sel[k] != null); historial = [];
+  if (!sel.superior && modo === 'normal') sinCambio = false;
+  if (!vista || vista === 'final' || validas.indexOf(vista) < 0) { const c = cats().find(c => !sel[c.key] && !(c.opcional && sinCambio)); vista = c ? c.key : 'final'; }
+}
+function cambiarModo(m){
+  if (m === modo) return;
+  modo = m; if (m === 'normal') { delete sel.trabajo; sinCambio = false; }
+  if (estiloArmar && !porEstilo(m === 'normal' ? PERSONAL : TRABAJO.concat(COMBINADOS), m, estiloArmar).length) { estiloArmar = ''; guardarEstilos(); }
+  vista = null; revalidar(); render(); subir();
+}
+function reiniciar(){ const cs = cats(); sel = {}; orden = []; sinCambio = false; historial = []; vista = cs.length ? cs[0].key : 'final'; render(); subir(); }
+function ponerEnSel(o){
+  cats().forEach(c => { const v = o[c.key]; if (v && sel[c.key] !== v) { sel[c.key] = v; orden = orden.filter(x => x !== c.key); orden.push(c.key); } });
+}
+function abrirEnArmar(m, o){
+  modo = m; sel = {}; orden = [];
+  if (estiloArmar && estiloDe(o, m) !== estiloArmar) { estiloArmar = ''; guardarEstilos(); }
+  ponerEnSel(o);
+  sinCambio = m === 'trabajo' && !o.superior; vista = 'final'; revalidar();
+  tab = 'armar'; cerrarHoja(); render(); subir();
+}
+
+/* Hoy (antes «Al azar»): sorteo con prendas fijables */
+const claveVisual = o => [o.trabajo, o.superior, o.pantalon, o.zapatos, o.capa].join('|');
+function sincronizarAzar(){
+  az.cambio = pref.trabajo_con_cambio == null || pref.trabajo_con_cambio === '' ? true : si(pref.trabajo_con_cambio);
+  az.capa = ['Con capa', 'Sin capa'].indexOf(pref.azar_capa) >= 0 ? pref.azar_capa : 'Indistinto';
+}
+function fijasHoy(k){
+  const f = az.fijas.filter(x => x !== k);
+  if (az.modo === 'trabajo' && az.playera && k !== 'trabajo' && f.indexOf('trabajo') < 0) f.push('trabajo');
+  return f;
+}
+function poolHoy(){
+  const m = az.modo; let nota = '';
+  /* Si la playera elegida ya no está disponible, el filtro se quita en vez de quedarse oculto */
+  if (m === 'trabajo' && az.playera && (!IDX.trabajo[az.playera] || !hay('trabajo', az.playera))) { az.playera = ''; nota = 'La playera que habías elegido ya no está disponible; se muestra cualquiera.'; }
+  let pool = m === 'normal' ? PERSONAL : (az.cambio ? COMBINADOS : TRABAJO);
+  if (m === 'trabajo' && az.playera) pool = pool.filter(o => o.trabajo === az.playera);
+  if (m === 'trabajo' && az.cambio && !pool.length) {
+    pool = TRABAJO.filter(o => !az.playera || o.trabajo === az.playera);
+    if (pool.length) nota = 'No hay playera de cambio que comparta toda la base; va solo el outfit de trabajo.';
+  }
+  if (az.capa !== 'Indistinto') {
+    const f = pool.filter(o => az.capa === 'Con capa' ? o.capa !== SIN_CAPA : o.capa === SIN_CAPA);
+    if (f.length) pool = f; else if (pool.length) nota = 'No hay opción ' + az.capa.toLowerCase() + ' para esta selección; se muestra otra.';
+  }
+  if (estiloHoy) {
+    const f = porEstilo(pool, m, estiloHoy);
+    if (f.length) pool = f; else if (pool.length) nota = 'No hay outfits de estilo ' + ESTILO[estiloHoy].nombre.toLowerCase() + ' con estas opciones; se muestra otro.';
+  }
+  const ant = az.actual;
+  if (ant && az.fijas.length) {
+    const f = pool.filter(o => az.fijas.every(k => igual(o, ant, k)));
+    if (f.length) pool = f; else { nota = 'Con las prendas fijadas ya no hay opciones; se soltaron.'; az.fijas = []; }
+  }
+  return { pool, nota };
+}
+function recalcularTotalHoy(){
+  if (!az.actual) { az.total = 0; return; }
+  const { pool } = poolHoy();
+  az.total = pool.length;
+}
+function sortear(){
+  const m = az.modo, ant = az.actual, { pool, nota } = poolHoy();
+  az.total = pool.length; az.nota = nota;
+  if (!pool.length) { az.actual = null; return; }
+  let frescos = pool.filter(o => az.recientes.indexOf(claveVisual(o)) < 0);
+  if (!frescos.length && ant) frescos = pool.filter(o => claveVisual(o) !== claveVisual(ant));
+  az.actual = elegirConPeso(frescos.length ? frescos : pool, m);
+  az.recientes.push(claveVisual(az.actual)); if (az.recientes.length > 12) az.recientes.shift();
+}
+
+/* Favoritos */
+const outfitDeFav = f => { const o = {}; CAMPOS.forEach(k => { o[k] = f[k] || null; }); return o; };
+const modoDeFav = f => f.modo === 'trabajo' ? 'trabajo' : 'normal';
+const favDe = (m, o) => D.favoritos.find(f => modoDeFav(f) === m && clave(outfitDeFav(f)) === clave(o));
+function hoy(){ const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+function nombreAuto(m, o){
+  const arriba = m === 'trabajo' ? IDX.trabajo[o.trabajo] : IDX.superior[o.superior], pa = IDX.pantalon[o.pantalon];
+  if (!arriba || !pa) return m === 'trabajo' ? 'Outfit de trabajo' : 'Outfit';
+  return (m === 'trabajo' ? 'Trabajo ' + corto(arriba.nombre).toLowerCase() : corto(arriba.nombre)) + ' con ' + corto(pa.nombre).toLowerCase();
+}
+/* Quitar un favorito no pide confirmación: se quita y el aviso ofrece Deshacer durante unos segundos */
+function quitarFav(f){
+  const i = D.favoritos.indexOf(f); if (i < 0) return;
+  D.favoritos.splice(i, 1); encolar({ action: 'favorito.delete', id: f.id });
+  toast('Quitado de favoritos', 5000, { texto: 'Deshacer', fn(){
+    if (D.favoritos.indexOf(f) < 0) { D.favoritos.splice(Math.min(i, D.favoritos.length), 0, f); encolar({ action: 'favorito.add', favorito: f }); }
+    render(); toast('✓ Favorito recuperado');
+  } });
+}
+function alternarFav(m, o){
+  const ya = favDe(m, o);
+  if (ya) { quitarFav(ya); return; }
+  const f = { id: 'fav-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), fecha: hoy(), nombre: nombreAuto(m, o), modo: m, nota: '' };
+  CAMPOS.forEach(k => { f[k] = o[k] || ''; });
+  D.favoritos.push(f); encolar({ action: 'favorito.add', favorito: f }); toast('✓ Guardado en favoritos');
+}
+
+/* Cambios que se guardan de inmediato */
+function cambiarPrenda(p, cambios){
+  Object.assign(p, cambios); memoEstilo = {};
+  encolar({ action: 'prenda.update', id: p.id, cambios: Object.assign({}, cambios) });
+  aplicarInventario(); az.listo = false; revalidar();
+}
+function ponerPref(k, valor){
+  const fila = D.perfil.find(x => x.clave === k); if (fila) fila.valor = valor;
+  pref[k] = valor; encolar({ action: 'perfil.set', clave: k, valor });
+  if (k === 'solo_inventario') { aplicarInventario(); az.listo = false; revalidar(); }
+  if (k === 'color_app') aplicarColor();
+  /* Perfil y la pestaña Hoy comparten estas dos opciones: cambiar una cambia la otra */
+  if (k === 'azar_capa') { az.capa = ['Con capa', 'Sin capa'].indexOf(valor) >= 0 ? valor : 'Indistinto'; az.listo = false; }
+  if (k === 'trabajo_con_cambio') { az.cambio = si(valor); az.listo = false; }
+}
+/* Qué conviene conseguir: cuántos outfits completos abre cada prenda que falta */
+function faltantes(){
+  const { uso, abre } = cuentas();
+  return D.prendas.filter(p => PID[p.id] === p && !p.tengo && controla(p.categoria))
+    .map(p => ({ p, uso: uso[p.id] || 0, abre: abre[p.id] || 0 }))
+    .sort((a, b) => (b.abre - a.abre) || (b.uso - a.uso) || (a.p.ord - b.p.ord));
+}
+
+/* ============================================================
+   5. PANTALLAS
+   Cada pantalla muestra solo lo necesario para el momento;
+   lo demás aparece al tocarlo (revelación progresiva).
+   ============================================================ */
+let invSub = null;      // categoría abierta dentro de Inventario
+let perfSub = null;     // sección abierta dentro de Perfil
+let marcada = null;     // prenda recién cambiada: su fila se resalta un momento
+
+const ICO_SYNC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 9A8 8 0 0 0 5.2 6.7M4.6 15a8 8 0 0 0 14.2 2.3"/><path d="M19.6 4.2V9h-4.8M4.4 19.8V15h4.8"/></svg>';
+const ICO_COR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.2-4.5-7.2-9.8A4.1 4.1 0 0 1 12 7.7a4.1 4.1 0 0 1 7.2 2.5C19.2 15.5 12 20 12 20z"/></svg>';
+const ICO_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
+const ICO_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.6" r="3.4"/></svg>';
+const ICO_LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5"/></svg>';
+const ICO_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const FLECHA = '<span class="flecha" aria-hidden="true">›</span>';
+const IC = (d, color) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${color ? ` style="color:${color}"` : ''}>${d}</svg>`;
+const ICO_ATRAS = IC('<path d="M14.5 6l-6 6 6 6"/>');
+const ICO_AJUSTES = IC('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>');
+const ICO_SPARK = IC('<path d="M12 3.5l1.7 4.6 4.6 1.7-4.6 1.7L12 16.1l-1.7-4.6-4.6-1.7 4.6-1.7z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>');
+const ICO_CAL = IC('<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/>');
+const ICO_BOLSA = IC('<path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>');
+const ICO_PALETA = IC('<path d="M12 3.8a8.2 8.2 0 0 0 0 16.4c1.1 0 1.7-.8 1.7-1.7 0-.9-.7-1.3-.7-2.1 0-.9.7-1.5 1.6-1.5h2a3.8 3.8 0 0 0 3.6-3.8c0-4-3.7-7.3-8.2-7.3z"/><circle cx="7.6" cy="11.2" r=".9"/><circle cx="10" cy="7.6" r=".9"/><circle cx="14.4" cy="7.7" r=".9"/>');
+const ICO_CIRCULOS = IC('<circle cx="9" cy="9.5" r="5"/><circle cx="15" cy="9.5" r="5"/><circle cx="12" cy="14.8" r="5"/>');
+const ICO_LISTA = IC('<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r=".9"/><circle cx="4.8" cy="12" r=".9"/><circle cx="4.8" cy="17.5" r=".9"/>');
+const ICO_NUBE = IC('<path d="M7 18.5h10.5a3.8 3.8 0 0 0 .6-7.6 5.6 5.6 0 0 0-10.9-1A4.3 4.3 0 0 0 7 18.5z"/>');
+const ICO_LIBRO = IC('<path d="M5 4.5h10.5a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2z"/><path d="M5 17.5a2 2 0 0 1 2-2h10.5M9 8.5h5"/>');
+/* Un ícono por tipo de prenda, dibujado encima de su color */
+const PATH_CAT = {
+  superior: '<path d="M8.5 4 4 6.6l1.7 3.6 2.3-1V20h8V9.2l2.3 1L20 6.6 15.5 4c-.5 1.3-1.9 2.2-3.5 2.2S9 5.3 8.5 4z"/>',
+  pantalon: '<path d="M7 3.5h10l1.2 16.8h-4.4L12 9.5l-1.8 10.8H5.8z"/><path d="M7 6.6h10"/>',
+  zapatos: '<path d="M3.5 17.3V10.5l3.2.4c1.1 1.9 3.1 3 5.8 3.3l6.4.8c1.2.2 1.6 1.1 1.6 2v.3z"/><path d="M3.5 20h17"/>',
+  cinturon: '<rect x="2.5" y="9.5" width="19" height="5" rx="1"/><rect x="9" y="8" width="6" height="8" rx="1.3"/><path d="M12 12h3"/>',
+  capa: '<path d="M8.5 3.8 4 6.2V20h5.8L12 8.6l2.2 11.4H20V6.2l-4.5-2.4L12 8.6z"/>',
+  accesorios: '<circle cx="7" cy="13.5" r="3.4"/><circle cx="17" cy="13.5" r="3.4"/><path d="M10.4 13q1.6-1.3 3.2 0M3.6 13l-.8-3.4M20.4 13l.8-3.4"/>'
+};
+PATH_CAT.trabajo = PATH_CAT.superior;
+const icoCat = (k, color) => PATH_CAT[k] ? IC(PATH_CAT[k], color) : '';
+/* Tinta del ícono: oscura sobre colores claros, clara sobre colores oscuros */
+const tinta = hex => hexOk(hex) && luz(hex) > 66 ? 'rgba(39,36,34,.55)' : 'rgba(255,255,255,.85)';
+const EST = '<span class="estrella" aria-label="color estrella">★</span>';
+
+const SECCION = { hoy: 'Hoy', armar: 'Armar', favoritos: 'Favoritos', inventario: 'Inventario', perfil: 'Perfil' };
+const cabeza = (t, sub, atras) => `<header class="top">${atras
+    ? `<button type="button" class="atras" data-a="${atras.a}" data-v="">${ICO_ATRAS}${esc(atras.t)}</button>`
+    : `<div class="marca"><span class="logo">${LOGO}</span><div><b>Mi clóset</b><small>${esc(SECCION[tab] || '')}</small></div></div>`}
+  <button class="estado" id="sync" type="button" data-a="actualizar"></button></header>`
+  + (t ? `<div class="cabeza"><h1 class="titulo">${esc(t)}</h1>${sub ? `<p class="bajada">${esc(sub)}</p>` : ''}</div>` : `<h1 class="vh">${esc(SECCION[tab] || 'Mi clóset')}</h1>`);
+const seg = (n, ops, val, etiqueta) => `<div class="seg" role="group" aria-label="${esc(etiqueta || '')}">${ops.map(([v, t]) => `<button type="button" data-a="seg" data-n="${n}" data-v="${esc(v)}" aria-pressed="${String(v) === String(val)}">${esc(t)}</button>`).join('')}</div>`;
+const sw = (a, on, attrs, etiqueta) => `<button type="button" class="switch" role="switch" aria-checked="${!!on}" data-a="${a}" ${attrs || ''} aria-label="${esc(etiqueta || '')}"><i></i></button>`;
+const muestra = (p, extra) => { const ok = p && hexOk(p.hex);
+  return `<span class="sw40 ${ok ? '' : 'none'} ${extra || ''}" style="${fill(p)}">${half(p)}${p && p.categoria ? icoCat(p.categoria, ok ? tinta(p.hex) : '') : ''}</span>`; };
+const estrella = p => Number(p && p.nivel) === 5 ? EST : '';
+
+/* Estado de guardado, siempre a la vista arriba a la derecha */
+function pintarSync(){
+  const b = $('sync'); if (!b) return;
+  const reciente = Date.now() < guardadoHasta;
+  const txt = cargando ? 'Actualizando…' : enviando ? 'Guardando…' : cola.length ? plural(cola.length, 'cambio sin enviar', 'cambios sin enviar') : reciente ? '✓ Guardado' : '';
+  b.dataset.estado = !cargando && !enviando && cola.length ? 'pendiente' : !cargando && !enviando && reciente ? 'ok' : '';
+  b.innerHTML = ICO_SYNC + (txt ? `<span>${txt}</span>` : '');
+  b.setAttribute('aria-label', (txt ? txt + '. ' : '') + 'Tocar para actualizar desde Google Sheets');
+  const n = $('n-cola'); if (n) n.textContent = cola.length;
+}
+
+/* Si una pantalla falla al dibujarse (por un dato raro de la hoja), se avisa en vez de dejar la app en blanco */
+function render(){
+  if (!D) return;
+  try { pintar(); }
+  catch (e) {
+    console.error(e);
+    $('pantalla').innerHTML = `<div class="vacio" style="margin-top:20vh"><p class="h2">No se pudo mostrar esta pantalla</p>Puede que un dato de tu hoja esté incompleto. Actualiza los datos o entra a otra sección.
+      <button class="btn prim" type="button" data-a="actualizar">Actualizar datos</button></div>`;
+    $('ctx').hidden = true; document.body.classList.remove('con-ctx');
+  }
+}
+function pintar(){
+  document.querySelectorAll('#tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  /* Las filas que se deslizan de lado (estilos, familias) no regresan al inicio al tocar una opción */
+  const sx = {}; document.querySelectorAll('#pantalla [data-g]').forEach(el => { sx[el.dataset.g] = el.scrollLeft; });
+  $('pantalla').innerHTML = ({ hoy: vHoy, armar: vArmar, favoritos: vFavoritos, inventario: vInventario, perfil: vPerfil })[tab]();
+  document.querySelectorAll('#pantalla [data-g]').forEach(el => {
+    if (sx[el.dataset.g] != null) { el.scrollLeft = sx[el.dataset.g]; return; }
+    const on = el.querySelector('[aria-pressed="true"]'); if (on && on.offsetLeft + on.offsetWidth > el.clientWidth) el.scrollLeft = on.offsetLeft - 24;
+  });
+  const barra = tab === 'armar' ? ctxArmar() : tab === 'hoy' ? ctxHoy() : '';
+  $('ctx').hidden = !barra; $('ctx-in').innerHTML = barra;
+  document.body.classList.toggle('con-ctx', !!barra);
+  pintarSync();
+  /* Confirmación visual: la prenda que acabas de cambiar se resalta un momento */
+  if (marcada) {
+    const el = document.querySelector(`.pz[data-k="${marcada}"]`); marcada = null;
+    if (el) { el.classList.add('recien'); setTimeout(() => el.classList.remove('recien'), 1600); }
+  }
+}
+
+/* ---------- Pieza común: el outfit con su figura y sus prendas ---------- */
+function figura(top, capa, b, pa, z, a, invisibles){
+  a = a || {};
+  const bandas = capa && hexOk(capa.hex), metal = hexOk(a.hex) ? a.hex : '#999999', arm = hexOk(a.hex2) ? a.hex2 : metal;
+  return `<div class="fig" aria-hidden="true">
+    <svg class="lentes" viewBox="0 0 58 22"><circle cx="13" cy="11" r="9" fill="none" stroke="${arm}" stroke-width="3"/><circle cx="45" cy="11" r="9" fill="none" stroke="${arm}" stroke-width="3"/><path d="M22 10q7-5 14 0" fill="none" stroke="${metal}" stroke-width="2.5"/></svg>
+    <div class="f-top">${bandas ? `<i class="ly izq tela" style="${fill(capa)}"></i>` : ''}<i class="tp tela" style="${fill(top)}"></i>${bandas ? `<i class="ly der tela" style="${fill(capa)}"></i>` : ''}<span class="cuello"></span><i class="w" style="background:${metal}"></i></div>
+    <div class="f-belt" style="${fill(b)}"><b style="background:${metal}"></b></div>
+    <div class="f-pant"><i style="${fill(pa)}"></i><i style="${fill(pa)}"></i></div>
+    <div class="f-sock">${invisibles ? '' : `<i style="${fill(pa)}"></i><i style="${fill(pa)}"></i>`}</div>
+    <div class="f-shoe"><i style="${fill(z)}"></i><i style="${fill(z)}"></i></div></div>`;
+}
+/* Medidor: dónde cae el contraste del outfit (punto) frente al tuyo (marca «Tú») */
+function medidor(c){
+  const meta = metaContraste(), x = i => ((i + .5) / 4 * 100).toFixed(1) + '%';
+  return `<div class="medidor" role="img" aria-label="Contraste del outfit: ${c.nombre}. El tuyo: ${NIV_CONTRASTE[meta]}."><div class="pista"><i class="lleno" style="width:${x(c.i)}"></i><b class="meta" style="left:${x(meta)}"></b><b class="pto" style="left:${x(c.i)}"></b></div>
+    <div class="esc" aria-hidden="true">${['Bajo', 'Medio', 'M-alto', 'Alto'].map((t, i) => `<span class="${i === c.i ? 'es' : ''}">${t}</span>`).join('')}</div></div>`;
+}
+/* Lectura en palabras simples: cómo queda el contraste y qué color va junto a la cara */
+let verLecturaHoy = false;
+function lectura(m, o, plegable){
+  const meta = metaContraste(), head = [], det = [], e = estiloDe(o, m);
+  if (ESTILO[e]) head.push(`<div class="lec"><span class="etq">Tipo de combinación</span><button type="button" class="chip" data-a="ver-estilo" data-v="${e}">${bolitas(ESTILO[e].ej)}${esc(ESTILO[e].nombre)}</button></div>`);
+  const una = (titulo, cat) => {
+    const c = contraste(o, cat); if (!c) return;
+    const frase = c.dist === 0 ? 'igual al tuyo' : c.dist === 1 ? 'cerca del tuyo' : c.i < meta ? 'más bajo que el tuyo' : 'más alto que el tuyo';
+    det.push(`<div class="lec"><span class="etq">${titulo}</span><span class="nm ${c.dist >= 2 ? 'ojo' : ''}">${c.nombre}, ${frase}</span>${medidor(c)}</div>`);
+  };
+  if (m === 'normal') una('Contraste', 'superior');
+  else { una(o.superior ? 'Contraste en el trabajo' : 'Contraste', 'trabajo'); if (o.superior) una('Contraste después', 'superior'); }
+  const cara = o.superior ? IDX.superior[o.superior] : o.trabajo ? IDX.trabajo[o.trabajo] : null, n = cara ? Number(cara.nivel) || 0 : 0;
+  if (n) det.push(`<div class="lec"><span class="etq">Junto a la cara</span><span class="badge ${n === 5 ? 'oro' : n === 4 ? 'ok' : 'gris'} mt1">${n === 5 ? '★ Color estrella' : n === 4 ? 'Muy buen color' : 'Con moderación'}</span></div>`);
+  if (!det.length) return head.join('');
+  if (!plegable) return head.concat(det).join('');
+  return head.join('') + `<details class="mas lec-det" data-det="hoy"${verLecturaHoy ? ' open' : ''}><summary>Contraste y color junto a la cara ${FLECHA}</summary>${det.join('')}</details>`;
+}
+/* Una prenda del outfit. Con ctx ('hoy' o 'armar') la fila se toca para cambiarla o fijarla. */
+function filaPieza(ctx, m, o, k){
+  const p = o[k] ? IDX[k][o[k]] : null; if (!p) return '';
+  const fija = ctx === 'hoy' && az.fijas.indexOf(k) >= 0;
+  let sub = '';
+  if (k === 'zapatos') { const pa = IDX.pantalon[o.pantalon]; sub = R.invisibles[p.id] ? 'Calcetines invisibles' : pa ? 'Calcetines ' + corto(pa.nombre).toLowerCase() + ', como el pantalón' : ''; }
+  else if (k === 'accesorios') sub = [p.metal, p.armazon].filter(Boolean).join(' · ');
+  const dentro = `${muestra(p)}<span class="tx"><span class="etq">${esc(etiquetaDe(m, k))}</span><span class="nm">${esc(p.nombre)}${estrella(p)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</span>
+    <span class="fin">${fija ? `<span class="candado">${ICO_LOCK}Fija</span>` : ''}${ctx ? FLECHA : ''}</span>`;
+  return ctx ? `<button type="button" class="fila pz" data-a="pieza" data-ctx="${ctx}" data-k="${k}">${dentro}</button>` : `<div class="fila pz" data-k="${k}">${dentro}</div>`;
+}
+function vistaOutfit(m, o, ctx){
+  const g = k => o[k] ? IDX[k][o[k]] : null;
+  const pa = g('pantalon'), z = g('zapatos'), b = g('cinturon'), ca = g('capa') || IDX.capa[SIN_CAPA], a = g('accesorios'), t = g('superior'), w = g('trabajo');
+  if (!pa || !z || !b || !a || (m === 'normal' ? !t : !w)) return `<p class="txt2"><b>Outfit incompleto.</b> Usa una prenda que ya no existe en tu hoja.</p>`;
+  const inv = !!R.invisibles[z.id], f = k => filaPieza(ctx, m, o, k), plegable = ctx === 'hoy';
+  const base = f('pantalon') + f('zapatos') + f('cinturon') + f('capa') + f('accesorios');
+  /* .outfit: en computadora la figura queda a la izquierda y las prendas a la derecha */
+  if (m === 'normal') return `<div class="outfit"><div class="look"><div class="escena">${figura(t, ca, b, pa, z, a, inv)}</div><div>${lectura(m, o, plegable)}</div></div><div class="lista plana">${f('superior')}${base}</div></div>`;
+  if (t) return `<div class="outfit"><div><div class="duo"><figure><div class="escena">${figura(w, ca, b, pa, z, a, inv)}</div><figcaption>En el trabajo</figcaption></figure><figure><div class="escena">${figura(t, ca, b, pa, z, a, inv)}</div><figcaption>Después</figcaption></figure></div>
+    <div class="mt2">${lectura(m, o, plegable)}</div><p class="nota mt2">Solo cambia la playera; lo demás se queda igual todo el día.</p></div>
+    <div class="lista plana">${f('trabajo')}${f('superior')}${base}</div></div>`;
+  return `<div class="outfit"><div class="look"><div class="escena">${figura(w, ca, b, pa, z, a, inv)}</div><div>${lectura(m, o, plegable)}</div></div><div class="lista plana">${f('trabajo')}${base}</div></div>`;
+}
+function pista(ctx, m, o){
+  if (ctx === 'hoy' && az.capa === 'Sin capa') return '';
+  const s = sugerenciaCapa(m, o, ctx === 'hoy' ? estiloHoy : estiloArmar);
+  return s ? `<div class="consejo">${ICO_SPARK}<div class="tx">Con la capa <b>${esc(corto(s.capa.nombre).toLowerCase())}</b> el contraste sube a ${s.c.nombre.toLowerCase()}, más cerca del tuyo.<br><button type="button" class="link" data-a="poner-capa" data-ctx="${ctx}" data-id="${esc(s.capa.id)}">Agregar la capa</button></div></div>` : '';
+}
+const contextoOutfit = ctx => ctx === 'hoy' ? { m: az.modo, o: az.actual } : { m: modo, o: outfitDeSel() };
+/* Hoja de una prenda: primero qué es; luego fijarla (en Hoy) y las opciones para cambiarla */
+function hojaPieza(ctx, k){
+  const { m, o } = contextoOutfit(ctx); if (!o || !o[k]) return;
+  const p = IDX[k][o[k]], fijas = ctx === 'hoy' ? fijasHoy(k) : [];
+  /* La lista incluye la prenda puesta (marcada con ✓) y no cambia de orden: así puedes probar varias sin que la ventana se cierre */
+  const alts = alternativas(m, o, k, fijas), fija = ctx === 'hoy' && az.fijas.indexOf(k) >= 0, e1 = estiloDe(o, m);
+  abrirHoja(etiquetaDe(m, k), `
+    <div class="pz-cab">${muestra(p)}<span class="tx"><span class="nm">${esc(p.nombre)}${estrella(p)}</span><span class="sub">${esc([p.hex, p.familia].filter(Boolean).join(' · '))}</span></span></div>
+    ${p.nota ? `<p class="txt2 mt1">${esc(p.nota)}</p>` : ''}
+    ${ESTILO[e1] ? `<div class="chips mt1"><span class="chip">${bolitas(ESTILO[e1].ej)}Combinación ${esc(ESTILO[e1].nombre.toLowerCase())}</span></div>` : ''}
+    ${ctx === 'hoy' ? `<div class="lista mt2"><div class="fila"><span class="tx"><span class="nm">Fijar esta prenda</span><span class="sub">Se queda cuando pides otro outfit.</span></span>${sw('fijar', fija, `data-k="${k}"`, 'Fijar esta prenda')}</div></div>` : ''}
+    <h3 class="h3">Cambiar por</h3>
+    ${alts.some(a => a.p.id !== o[k]) ? `<div class="lista">${alts.map(({ p: x, x: otro, cambia }) => {
+        if (x.id === o[k]) return `<div class="fila actual">${muestra(x)}<span class="tx"><span class="nm">${esc(x.nombre)}${estrella(x)}</span><span class="sub">Puesta ahora</span></span><span class="fin">✓</span></div>`;
+        const e2 = estiloDe(otro, m), nota = ESTILO[e2] ? (e1 !== e2 ? ' · queda ' : ' · sigue ') + ESTILO[e2].nombre.toLowerCase() : '';
+        return `<button type="button" class="fila" data-a="elegir-alt" data-ctx="${ctx}" data-k="${k}" data-id="${esc(x.id)}">
+        ${muestra(x)}<span class="tx"><span class="nm">${esc(x.nombre)}${estrella(x)}</span><span class="sub">${cambia.length ? 'También cambia: ' + cambia.map(f => nomCampo(m, f)).join(', ') : 'Solo cambia esta prenda'}${esc(nota)}</span></span></button>`; }).join('')}</div>`
+      : `<p class="txt2">No hay otra opción que combine con el resto${fijas.length ? ' y con lo que fijaste' : ''}.</p>`}`,
+    `<button class="btn prim" type="button" data-a="cerrar">Listo</button>`);
+}
+
+/* ---------- Estilos de combinación ---------- */
+const bolitas = (hexes, grandes) => `<span class="bolitas ${grandes ? 'grandes' : ''}" aria-hidden="true">${hexes.map(h => `<i style="background:${h}"></i>`).join('')}</span>`;
+/* Outfits sobre los que se elige el estilo (sin contar el propio filtro de estilo) */
+function baseEstilos(ctx){
+  if (ctx === 'armar') return { m: modo, lista: modo === 'normal' ? PERSONAL : TRABAJO.concat(COMBINADOS) };
+  const m = az.modo; let l = m === 'normal' ? PERSONAL : (az.cambio ? COMBINADOS : TRABAJO);
+  if (m === 'trabajo' && az.playera) l = l.filter(o => o.trabajo === az.playera);
+  return { m, lista: l };
+}
+/* Píldoras de estilo (en Hoy y en Armar): se elige con un toque, sin abrir otra ventana.
+   Solo aparecen los estilos que salen con tus prendas, cada uno con cuántos outfits da. */
+function pillsEstilo(ctx){
+  const { m, lista } = baseEstilos(ctx), n = contarEstilos(lista, m), actual = ctx === 'hoy' ? estiloHoy : estiloArmar;
+  const es = ESTILOS.filter(e => n[e.id] || e.id === actual);
+  return `<div class="rotulo"><span class="etq">Estilo de combinación</span><button type="button" class="link" data-a="guia-estilos">¿Qué es cada uno?</button></div>
+    <div class="pills" data-g="estilo-${ctx}" role="group" aria-label="Estilo de combinación">
+      <button type="button" class="pill simple" data-a="elegir-estilo" data-ctx="${ctx}" data-v="" aria-pressed="${!actual}">Cualquiera <small>${lista.length}</small></button>
+      ${es.map(e => `<button type="button" class="pill" data-a="elegir-estilo" data-ctx="${ctx}" data-v="${e.id}" aria-pressed="${actual === e.id}">${bolitas(e.ej)}${esc(e.nombre)} <small>${n[e.id] || 0}</small></button>`).join('')}</div>`;
+}
+/* Explicación de un estilo: qué es, cómo aplicarlo, ejemplo y cuántos outfits tienes */
+function htmlEstilo(e, conBoton){
+  const nN = (contarEstilos(PERSONAL, 'normal')[e.id] || 0), nT = (contarEstilos(TRABAJO.concat(COMBINADOS), 'trabajo')[e.id] || 0);
+  return `<div class="card estilo-card"><div class="fila" style="padding:0">${bolitas(e.ej, true)}<span class="tx"><span class="nm" style="font-size:var(--f2)">${esc(e.nombre)}</span></span></div>
+    <p class="txt2 mt2">${esc(e.que)}</p>
+    <p class="etq mt2">Cómo aplicarla</p><ul class="pasos-lista">${e.como.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <p class="nota mt2">${nN || nT ? `Con tus prendas: ${plural(nN, 'outfit normal', 'outfits normales')} y ${plural(nT, 'de trabajo', 'de trabajo')}.` : 'Con tus prendas y combinaciones aún no sale ninguno.'}</p>
+    ${conBoton ? `<div class="pila" style="margin-top:16px"><button class="btn sec" type="button" data-a="probar-estilo" data-v="${e.id}" ${nN || nT ? '' : 'disabled'}>Ver uno en Hoy</button></div>` : ''}</div>`;
+}
+function hojaEstilo(id){
+  const e = ESTILO[id]; if (!e) return;
+  abrirHoja(e.nombre, htmlEstilo(e, true) + `<div class="acciones mt2"><button type="button" class="link" data-a="guia-estilos">Ver todos los estilos</button></div>`);
+}
+const CLAVES_COLOR = [
+  ['Regla 60-30-10', 'Un color domina (60 %), otro acompaña (30 %) y un tercero es el acento (10 %).'],
+  ['Claro con oscuro', 'Tu contraste personal es la guía: el medidor de cada outfit te dice si estás cerca.'],
+  ['Repite un tono', 'Haz que un color aparezca dos veces (capa y zapato, por ejemplo) para unir el look.'],
+  ['Texturas', 'En looks neutros o monocromáticos, mezcla punto, mezclilla, piel y algodón para dar profundidad.'],
+  ['El color va arriba', 'Tus colores estrella cerca de la cara; los neutros abajo y en el calzado.']
+];
+
+/* ---------- Hoy: un outfit y una acción principal ---------- */
+/* Solo lo que no está en su valor normal; así la línea aparece cuando importa */
+function opcionesActivasHoy(){
+  const f = [];
+  if (az.capa !== 'Indistinto') f.push(az.capa);
+  if (az.modo === 'trabajo') {
+    if (az.playera && IDX.trabajo[az.playera]) f.push('Playera ' + corto(IDX.trabajo[az.playera].nombre).toLowerCase());
+    if (!az.cambio) f.push('Sin playera de cambio');
+  }
+  return f.join(' · ');
+}
+function vHoy(){
+  if (!az.listo) { sortear(); az.listo = true; }
+  const m = az.modo, o = az.actual, extra = opcionesActivasHoy();
+  const tipo = m === 'normal' ? 'Outfit sugerido' : o && o.superior ? 'Trabajo y cambio' : 'Outfit de trabajo';
+  const cuerpo = o ? `<section class="card outfit-card">
+      <div class="cab-out"><span class="etq">${tipo}</span><span class="badge gris">${az.total > 1 ? '1 de ' + az.total + ' posibles' : 'Única opción'}</span></div>
+      ${az.nota ? `<p class="nota" style="margin-bottom:12px">${esc(az.nota)}</p>` : ''}
+      ${vistaOutfit(m, o, 'hoy')}</section>
+      <p class="nota mt2" style="text-align:center">Toca una prenda para cambiarla o fijarla.</p>${pista('hoy', m, o)}`
+    : `<div class="vacio"><p class="h2">No hay outfits para sortear</p>${si(pref.solo_inventario) ? 'Con tus prendas disponibles y estas opciones no sale ninguno.' : 'Prueba con otras opciones.'}
+        <button class="btn sec" type="button" data-a="hoy-opciones">Cambiar opciones</button></div>`;
+  return cabeza()
+    + `<div class="barra-modo">${seg('azmodo', [['normal', 'Normal'], ['trabajo', 'Trabajo']], m, 'Tipo de outfit')}<button type="button" class="ajustes" data-a="hoy-opciones" data-on="${extra ? 1 : 0}" aria-label="Opciones de hoy${extra ? ': ' + esc(extra) : ''}">${ICO_AJUSTES}</button></div>`
+    + (extra ? `<p class="nota mt1">${esc(extra)}</p>` : '')
+    + pillsEstilo('hoy') + cuerpo;
+}
+function hojaOpcionesHoy(){
+  const m = az.modo;
+  abrirHoja('Opciones de hoy', `
+    <h3 class="h3" style="margin-top:8px">Capa</h3>${seg('azcapa', [['Indistinto', 'Da igual'], ['Con capa', 'Con capa'], ['Sin capa', 'Sin capa']], az.capa, 'Capa')}
+    ${m === 'trabajo' ? `<h3 class="h3">Playera de trabajo</h3><div class="lista">
+      ${[{ id: '', nombre: 'Cualquier playera' }].concat(FUENTE.trabajo.filter(u => hay('trabajo', u.id))).map(u => `<button type="button" class="fila ${az.playera === u.id ? 'actual' : ''}" data-a="az-playera" data-id="${esc(u.id)}" aria-pressed="${az.playera === u.id}">
+        ${u.id ? muestra(u) : ''}<span class="tx"><span class="nm">${esc(u.nombre)}</span></span><span class="fin">${az.playera === u.id ? '✓' : ''}</span></button>`).join('')}</div>
+      <div class="lista mt2"><div class="fila"><span class="tx"><span class="nm">Con playera de cambio</span><span class="sub">Una base que funcione con las dos playeras.</span></span>${sw('az-cambio', az.cambio, '', 'Con playera de cambio')}</div></div>` : ''}
+    <div class="pila"><button class="btn sec" type="button" data-a="az-ajustar" ${az.actual ? '' : 'disabled'}>Editar este outfit paso a paso</button></div>`);
+}
+function ctxHoy(){
+  const o = az.actual, fav = o && favDe(az.modo, o);
+  return `<button class="cuadro" type="button" data-a="az-fav" aria-pressed="${!!fav}" aria-label="${fav ? 'Quitar de favoritos' : 'Guardar en favoritos'}" ${o ? '' : 'disabled'}>${ICO_COR}</button>
+    <button class="btn prim" type="button" data-a="az-otro" ${az.total > 1 ? '' : 'disabled'}>${az.fijas.length ? 'Cambiar lo demás' : 'Otro outfit'}</button>`;
+}
+
+/* ---------- Armar: un paso a la vez ---------- */
+function vArmar(){
+  const cs = cats();
+  if (vista === 'final' && !completo()) vista = primeraObligatoria();
+  if (vista !== 'final' && !cs.some(c => c.key === vista)) vista = cs.length ? cs[0].key : 'final';
+  const top = cabeza()
+    + `<div class="barra-modo">${seg('modo', [['normal', 'Normal'], ['trabajo', 'Trabajo']], modo, 'Tipo de outfit')}</div>`;
+  if (sinOutfits() || !cs.length) return top + vBloqueo();
+  const i = cs.findIndex(c => c.key === vista), actual = cs[i];
+  const paso = vista === 'final' ? `Listo · ${cs.length} de ${cs.length}` : `Paso ${i + 1} de ${cs.length} · ${actual.label}`;
+  const corta = p => p.key === 'trabajo' ? 'Trabajo' : p.label;
+  const rail = `<nav class="rail" aria-label="Partes del outfit">${cs.map(p => {
+    const c = sel[p.key] ? IDX[p.key][sel[p.key]] : null, salto = p.opcional && sinCambio && !c;
+    return `<button type="button" class="${p.key === vista ? 'ahora' : ''}" data-a="ir" data-k="${p.key}" aria-label="${esc(p.label + (c ? ': ' + c.nombre : salto ? ': sin elegir' : ''))}" ${p.key === vista ? 'aria-current="step"' : ''}>
+      <span class="dot ${c ? (hexOk(c.hex) ? 'lleno' : 'lleno none') : ''} ${salto ? 'salto' : ''}" style="${fill(c)}">${half(c)}</span><small aria-hidden="true">${esc(corta(p))}</small></button>`;
+  }).join('')}</nav>`;
+  return top + pillsEstilo('armar') + `<div class="paso"><span class="etq">${esc(paso)}</span>${rail}</div>` + (vista === 'final' ? vFinal() : vCategoria(vista));
+}
+function vBloqueo(){
+  if (!(modo === 'normal' ? TODOS.personal : TODOS.trabajo).length)
+    return `<div class="vacio"><p class="h2">No hay combinaciones activas</p>Revisa las hojas Combinaciones y Reglas. Los avisos están en Perfil › Conexión.</div>`;
+  const vacias = cats().filter(c => !c.opcional && controla(c.key) && !FUENTE[c.key].some(p => !p.fija && laTengo(c.key, p.id))).map(c => c.label.toLowerCase());
+  return `<div class="vacio"><p class="h2">Con tus prendas aún no sale un outfit</p>${vacias.length ? 'No tienes nada marcado en ' + esc(vacias.join(', ')) + '.' : 'Lo que tienes marcado no coincide en ninguna combinación completa.'}
+    <button class="btn prim" type="button" data-a="tab" data-v="inventario">Marcar mis prendas</button>
+    <button class="btn sec" type="button" data-a="paleta-completa">Usar toda mi paleta</button></div>`;
+}
+function vCategoria(k){
+  const p = cats().find(c => c.key === k), { lista, disponibles, hayOtras } = opciones(k);
+  const tarjeta = ({ c, ok, motivo }) => `<li><button type="button" class="opt ${sel[k] === c.id ? 'sel' : ''} ${ok ? '' : 'off'}" data-a="elegir" data-id="${esc(c.id)}" ${ok ? '' : 'disabled'} aria-pressed="${sel[k] === c.id}">
+      <span class="swg ${hexOk(c.hex) ? '' : 'none'}" style="${fill(c)}">${half(c)}${icoCat(k, hexOk(c.hex) ? tinta(c.hex) : '')}${hexOk(c.hex) ? `<span class="hex" style="color:${tinta(c.hex)}">${esc(String(c.hex).toUpperCase())}</span>` : ''}</span>
+      <span class="nm">${esc(c.nombre)}${estrella(c)}</span>
+      <span class="sub">${sel[k] === c.id ? '✓ Elegida' : ok ? (c.fija ? 'Opcional' : esc(c.familia || nomCat(k))) : motivo}</span></button></li>`;
+  /* Primero lo que sí se puede elegir; lo que no combina queda oculto hasta que lo pidas */
+  const si_ = lista.filter(x => x.ok), no_ = lista.filter(x => !x.ok), abiertas = verOff || !si_.length;
+  const pal = hayOtras ? (disponibles === 1 ? 'combina' : 'combinan') : (disponibles === 1 ? 'disponible' : 'disponibles');
+  const acts = [];
+  if (total() > 0) acts.push(`<button type="button" class="link" data-a="completar">Completar al azar</button>`);
+  if (p.opcional && !sel[k]) acts.push(`<button type="button" class="link" data-a="sin-cambio">Seguir sin playera de cambio</button>`);
+  if (sel[k]) acts.push(`<button type="button" class="link" data-a="quitar" data-k="${k}">Quitar selección</button>`);
+  return `<section class="mt2">
+    <h2 class="h2">${esc(p.q)}</h2>
+    <p class="txt2 mt1">${disponibles} ${esc(disponibles === 1 ? p.n[0] : p.n[1])} ${hayOtras && disponibles ? (disponibles === 1 ? 'combina' : 'combinan') + ' con lo que elegiste' : pal}.${p.opcional ? ' Es opcional.' : ''}</p>
+    ${si_.length ? `<ul class="grid">${si_.map(tarjeta).join('')}</ul>` : ''}
+    ${no_.length && si_.length ? `<div class="acciones mt2"><button type="button" class="link" data-a="ver-off" aria-expanded="${abiertas}">${abiertas ? 'Ocultar' : 'Ver'} ${no_.length === 1 ? 'la opción que no combina' : 'las ' + no_.length + ' que no combinan'}</button></div>` : ''}
+    ${no_.length && abiertas ? `<ul class="grid">${no_.map(tarjeta).join('')}</ul>` : ''}
+    ${acts.length ? `<div class="acciones mt3">${acts.join('')}</div>` : ''}</section>`;
+}
+function vFinal(){
+  const o = outfitDeSel();
+  const n = modo === 'trabajo' && !o.superior ? opciones('superior').disponibles : 0;
+  return `<section class="mt2"><h2 class="h2">${modo === 'normal' ? 'Tu outfit está listo' : o.superior ? 'Tu outfit del día está listo' : 'Tu outfit de trabajo está listo'}</h2>
+    <p class="txt2 mt1">Toca una prenda para cambiarla.</p>
+    <div class="card outfit-card">${vistaOutfit(modo, o, 'armar')}</div>${pista('armar', modo, o)}
+    ${n ? `<div class="acciones mt2"><button type="button" class="link" data-a="agregar-cambio">Agregar playera de cambio (${plural(n, 'opción', 'opciones')})</button></div>` : ''}</section>`;
+}
+function ctxArmar(){
+  if (sinOutfits()) return '';
+  if (vista === 'final' && completo()) {
+    const fav = favDe(modo, outfitDeSel());
+    return `<button class="cuadro" type="button" data-a="reiniciar">Empezar otro</button>
+      ${fav ? `<button class="btn hecho" type="button" data-a="favorito">✓ En favoritos</button>` : `<button class="btn prim" type="button" data-a="favorito">Guardar en favoritos</button>`}`;
+  }
+  return `<button class="cuadro" type="button" data-a="atras" ${historial.length ? '' : 'disabled'}>‹ Atrás</button>
+    <span class="pista">${nOut(total())}</span>
+    <button class="cuadro" type="button" data-a="reiniciar" ${orden.length ? '' : 'disabled'}>Reiniciar</button>`;
+}
+
+/* ---------- Favoritos ---------- */
+function faltaDe(o){
+  for (const k of CAMPOS) { const id = o[k]; if (!id || id === SIN_CAPA) continue; if (!IDX[k][id]) return 'una prenda que ya no existe'; if (si(pref.solo_inventario) && !laTengo(k, id)) return corto(IDX[k][id].nombre).toLowerCase(); }
+  return '';
+}
+function fechaCorta(f){
+  const p = String(f || '').slice(0, 10).split('-').map(Number);
+  if (p.length < 3 || !p[0] || p[1] < 1 || p[1] > 12 || p[2] < 1 || p[2] > 31) return '';
+  return p[2] + ' ' + ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][p[1] - 1];
+}
+function laminas(m, o){
+  const g = k => o[k] ? IDX[k][o[k]] : null, pa = g('pantalon'), z = g('zapatos'), b = g('cinturon'), ca = g('capa'), a = g('accesorios'), t = g('superior'), w = g('trabajo');
+  if (!pa || !z || !b) return '';
+  const inv = !!R.invisibles[z.id];
+  return m === 'trabajo' ? (w ? figura(w, ca, b, pa, z, a, inv) : '') + (t ? figura(t, ca, b, pa, z, a, inv) : '') : (t ? figura(t, ca, b, pa, z, a, inv) : '');
+}
+const usos = f => Number(f.usos) || 0;
+/* «hoy», «ayer», «hace 3 días»… y después la fecha */
+function cuandoFue(f){
+  const p = String(f || '').slice(0, 10).split('-').map(Number);
+  if (p.length < 3 || !p[0] || p[1] < 1 || p[1] > 12 || p[2] < 1 || p[2] > 31) return '';
+  const d = Math.round((new Date(new Date().toDateString()) - new Date(p[0], p[1] - 1, p[2])) / 864e5);
+  return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : d < 14 ? 'hace ' + d + ' días' : 'el ' + fechaCorta(f);
+}
+/* Los colores grandes del outfit, para la tira de la tarjeta */
+function coloresDe(m, o){
+  const out = [];
+  [m === 'trabajo' ? 'trabajo' : 'superior', 'superior', 'capa', 'pantalon', 'zapatos'].forEach(k => {
+    const p = o[k] && o[k] !== SIN_CAPA && IDX[k] ? IDX[k][o[k]] : null;
+    if (p && hexOk(p.hex) && !out.some(h => mismoHex(h, p.hex))) out.push(p.hex);
+  });
+  return out;
+}
+function vFavoritos(){
+  if (!D.favoritos.length) return cabeza() + `<div class="vacio"><p class="h2">Aún no guardas outfits</p>Cuando un outfit te guste, toca el corazón en Hoy o «Guardar en favoritos» en Armar.
+    <button class="btn prim" type="button" data-a="tab" data-v="hoy">Ver el outfit de hoy</button></div>`;
+  let fs = D.favoritos.slice().reverse().filter(f => favFiltro === 'todos' || modoDeFav(f) === favFiltro);
+  if (favOrden === 'usados') fs.sort((a, b) => usos(b) - usos(a) || String(b.ultimo_uso || '').localeCompare(String(a.ultimo_uso || '')));
+  const n = { todos: D.favoritos.length, normal: D.favoritos.filter(f => modoDeFav(f) === 'normal').length, trabajo: D.favoritos.filter(f => modoDeFav(f) === 'trabajo').length };
+  return cabeza()
+    + `<div class="pills" data-g="fav" role="group" aria-label="Filtrar favoritos">${[['todos', 'Todos'], ['normal', 'Normal'], ['trabajo', 'Trabajo']].map(([v, t]) =>
+        `<button type="button" class="pill simple" data-a="fav-filtro" data-v="${v}" aria-pressed="${favFiltro === v}">${t} <small>${n[v]}</small></button>`).join('')}</div>`
+    + `<div class="linea" style="margin-top:4px"><span class="etq">${favOrden === 'usados' ? 'Más usados primero' : 'Más recientes primero'}</span><button type="button" class="link" style="min-height:36px" data-a="fav-orden">${favOrden === 'usados' ? 'Ver recientes' : 'Ver más usados'}</button></div>`
+    + (fs.length ? `<div class="favs">${fs.map(f => {
+      const m = modoDeFav(f), o = outfitDeFav(f), falta = faltaDe(o), u = usos(f), e = estiloDe(o, m);
+      const yaHoy = String(f.ultimo_uso || '').slice(0, 10) === hoy();
+      return `<article class="fav"><button type="button" class="abre-fav" data-a="ver-fav" data-id="${esc(f.id)}">
+          <span class="lam escena ${m === 'trabajo' && o.superior ? 'dos' : ''}">${laminas(m, o)}</span>
+          <span class="info">
+            <span>${ESTILO[e] ? `<span class="badge ok">${esc(ESTILO[e].nombre)}</span> ` : ''}${m === 'trabajo' ? '<span class="badge pausa">Trabajo</span>' : ''}</span>
+            <span class="h2">${esc(f.nombre || 'Sin nombre')}</span>
+            <span class="sub ${falta ? 'ojo' : ''}">${falta ? 'Falta ' + esc(falta) : u ? 'Usado ' + plural(u, 'vez', 'veces') : 'Aún sin usar'}</span>
+            <span class="paleta-mini" aria-hidden="true">${coloresDe(m, o).map(h => `<i style="background:${h}"></i>`).join('')}</span>
+            ${f.nota ? `<span class="bitacora">${esc(f.nota)}</span>` : ''}
+          </span></button>
+        <div class="pie-fav"><span class="nota">${ICO_CAL}${f.ultimo_uso ? 'Última vez ' + cuandoFue(f.ultimo_uso) : f.fecha ? 'Guardado ' + cuandoFue(f.fecha) : 'Sin usar'}</span>
+          ${yaHoy ? '<span class="badge ok">✓ Usado hoy</span>' : `<button class="btn sec chico" type="button" data-a="fav-usado" data-id="${esc(f.id)}">Lo usé hoy</button>`}</div></article>`;
+    }).join('')}</div>` : `<div class="vacio"><p class="h2">Nada en este filtro</p>No tienes favoritos de este tipo.</div>`);
+}
+function hojaFavorito(id){
+  const f = D.favoritos.find(x => String(x.id) === String(id)); if (!f) return;
+  const m = modoDeFav(f), o = outfitDeFav(f), u = usos(f), yaHoy = String(f.ultimo_uso || '').slice(0, 10) === hoy();
+  abrirHoja(f.nombre || 'Favorito', `
+    <p class="txt2">${u ? 'Lo has usado ' + plural(u, 'vez', 'veces') + (f.ultimo_uso ? '; la última, el ' + fechaCorta(f.ultimo_uso) : '') + '.' : 'Aún no lo marcas como usado.'}</p>
+    ${f.nota ? `<div class="card pozo mt2"><span class="etq">Bitácora</span><p class="txt2 mt1">${esc(f.nota)}</p></div>` : ''}
+    <div class="card mt2">${vistaOutfit(m, o, null)}</div>
+    <div class="acciones mt2"><button class="link" type="button" data-a="fav-armar" data-id="${esc(f.id)}">Abrir en Armar</button></div>
+    <details class="mas"><summary>Cambiar nombre o nota ${FLECHA}</summary>
+      <label class="campo"><span>Nombre</span><input type="text" id="f-nombre" value="${esc(f.nombre || '')}"></label>
+      <label class="campo"><span>Nota</span><textarea id="f-nota" placeholder="Cuándo lo usaste, con qué prendas exactas…">${esc(f.nota || '')}</textarea></label>
+      <div class="pila"><button class="btn sec" type="button" data-a="guardar-fav" data-id="${esc(f.id)}">Guardar nombre y nota</button></div>
+    </details>
+    <div class="acciones mt3"><button class="link peligro" type="button" data-a="fav-borrar" data-id="${esc(f.id)}">Quitar de favoritos</button></div>`,
+    yaHoy ? `<button class="btn hecho" type="button" disabled>✓ Usado hoy</button>` : `<button class="btn prim" type="button" data-a="fav-usado" data-id="${esc(f.id)}">Lo usé hoy</button>`);
+}
+
+/* ---------- Inventario: primero categorías, luego prendas ---------- */
+const nomCat = k => CAT[k] ? CAT[k].nombre : k;
+const inventariables = () => D.prendas.filter(p => PID[p.id] === p);
+const enUso = p => p.tengo && p.disponible;
+/* Indicador de una prenda: con cuántos outfits completos va hoy; si no la tienes disponible, cuántos más saldrían con ella */
+function cuentaHtml(p){
+  const c = cuentas(), mia = !controla(p.categoria) || enUso(p), n = mia ? (c.hace[p.id] || 0) : (c.abre[p.id] || 0);
+  const texto = mia ? `Va en ${plural(n, 'outfit', 'outfits')} que puedes armar hoy` : `Si la tuvieras disponible saldrían ${plural(n, 'outfit más', 'outfits más')}`;
+  return `<span class="cuenta ${n ? (mia ? '' : 'suma') : 'cero'}" data-cuenta="${esc(p.id)}" title="${texto}" aria-label="${texto}"><b>${mia ? n : '+' + n}</b><small>${mia ? (n === 1 ? 'outfit' : 'outfits') : 'abriría'}</small></span>`;
+}
+/* Al marcar una prenda cambian los números de las demás: se actualizan sin mover la lista */
+function pintarCuentas(){
+  document.querySelectorAll('[data-cuenta]').forEach(el => { const p = PID[el.dataset.cuenta]; if (p) el.outerHTML = cuentaHtml(p); });
+  const b = $('pr-outfits'); if (b && PID[b.dataset.id]) b.outerHTML = htmlOutfitsPrenda(PID[b.dataset.id]);
+  const s = $('inv-cuantas'); if (s && invSub && FUENTE[invSub]) s.textContent = tengoDe(FUENTE[invSub].filter(p => !p.fija), controla(invSub));
+}
+const tengoDe = (l, cuenta) => `Tienes ${l.filter(p => p.tengo).length} de ${l.length}` + (cuenta ? ` · ${plural(l.filter(enUso).length, 'disponible', 'disponibles')}` : '');
+function filaPrenda(p, sub){
+  const off = !controla(p.categoria);
+  const badge = off ? '<span class="badge gris">No cuenta para outfits</span>' : p.tengo && !p.disponible ? '<span class="badge pausa">En pausa</span>' : '';
+  return `<div class="fila ${off ? 'off' : ''}"><button type="button" class="abre" data-a="editar" data-id="${esc(p.id)}">${muestra(p)}
+    <span class="tx"><span class="nm">${esc(p.nombre)}${estrella(p)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}${badge ? `<span class="sub">${badge}</span>` : ''}</span>${cuentaHtml(p)}</button>
+    ${sw('tengo', p.tengo, `data-id="${esc(p.id)}"`, 'La tengo: ' + p.nombre)}</div>`;
+}
+/* En la hoja de una prenda: cuántos outfits da y de qué tipos de combinación */
+function htmlOutfitsPrenda(p){
+  const c = cuentas(), mia = !controla(p.categoria) || enUso(p), h = c.hace[p.id] || 0, a = c.abre[p.id] || 0, u = c.uso[p.id] || 0;
+  const tipos = mia ? tiposDePrenda(p) : [];
+  const frase = !u ? 'No aparece en ninguna combinación de tu hoja.'
+    : mia ? (h ? `Va en <b>${plural(h, 'outfit', 'outfits')}</b> que puedes armar hoy.` : 'Hoy no completa ningún outfit: le faltan otras prendas.')
+    : (a ? `Si la tuvieras disponible saldrían <b>${plural(a, 'outfit más', 'outfits más')}</b>.` : 'Por sí sola no abre outfits nuevos: también faltan otras prendas.');
+  return `<div class="card mt3" id="pr-outfits" data-id="${esc(p.id)}"><span class="etq">Outfits con esta prenda</span><p class="txt2 mt1">${frase}</p>
+    ${tipos.length ? `<span class="etq mt2">Tipos de combinación</span><div class="chips mt1">${tipos.map(({ e, n }) => `<span class="chip">${bolitas(e.ej)}${esc(e.nombre)} · ${n}</span>`).join('')}</div>` : ''}
+    ${u ? `<p class="nota mt2">Con toda tu paleta (tengas o no las prendas) aparece en ${plural(u, 'outfit', 'outfits')}.</p>` : ''}</div>`;
+}
+function htmlResumen(){
+  const inv = inventariables().filter(p => controla(p.categoria)), mias = inv.filter(p => p.tengo), disp = mias.filter(enUso);
+  const n = TODOS.personal.filter(estricto).length + TODOS.trabajo.filter(estricto).length;
+  const pct = inv.length ? Math.round(mias.length / inv.length * 100) : 0, pausa = mias.length - disp.length;
+  return `<div class="card resumen-inv" id="resumen"><div class="cab-res"><p class="grande">${mias.length}<small>de ${plural(inv.length, 'prenda', 'prendas')}</small></p><span class="etq">${pct} %</span></div>
+    <div class="barra mt1"><i style="width:${pct}%"></i></div>
+    <div class="stats"><div><b>${disp.length}</b><span>disponibles</span></div><div><b>${n}</b><span>${n === 1 ? 'outfit posible' : 'outfits posibles'}</span></div></div>
+    ${pausa ? `<p class="nota mt1"><span class="badge pausa">En pausa</span> ${plural(pausa, 'prenda', 'prendas')} en lavandería o prestada${pausa === 1 ? '' : 's'}.</p>` : ''}</div>`;
+}
+/* Familias de color: un toque filtra el inventario por esa familia */
+function htmlFamilias(){
+  const fams = {}; inventariables().forEach(p => { if (p.familia && hexOk(p.hex) && !fams[p.familia]) fams[p.familia] = p.hex; });
+  const ks = Object.keys(fams); if (ks.length < 2) return '';
+  const q = invBuscar.trim().toLowerCase();
+  return `<div class="familias" data-g="familias" role="group" aria-label="Familias de color">${ks.map(f =>
+    `<button type="button" data-a="inv-familia" data-v="${esc(f)}" aria-pressed="${q === f.toLowerCase()}"><b style="background:${fams[f]}"></b>${esc(f)}</button>`).join('')}</div>`;
+}
+const coincideBusqueda = p => { const q = invBuscar.trim().toLowerCase(); return !q || [p.nombre, p.familia, p.hex, p.nota, nomCat(p.categoria)].some(v => String(v || '').toLowerCase().indexOf(q) >= 0); };
+function listaTengo(){
+  if (invBuscar.trim()) {
+    const l = inventariables().filter(coincideBusqueda);
+    return l.length ? `<div class="lista mt1">${l.map(p => filaPrenda(p, nomCat(p.categoria))).join('')}</div>`
+      : `<div class="vacio"><p class="h2">Sin resultados</p>No hay prendas que coincidan con «${esc(invBuscar)}».</div>`;
+  }
+  return `<div class="lista mt1">${D.categorias.filter(c => FUENTE[c.clave] && FUENTE[c.clave].some(p => !p.fija)).map(c => {
+    const l = FUENTE[c.clave].filter(p => !p.fija), n = l.filter(p => p.tengo).length, d = l.filter(enUso).length;
+    const mini = l.filter(p => p.tengo && hexOk(p.hex)).concat(l.filter(p => !p.tengo && hexOk(p.hex))).slice(0, 4);
+    return `<button type="button" class="fila" data-a="inv-sub" data-v="${esc(c.clave)}"><span class="mini-sw" aria-hidden="true">${mini.map(p => `<i style="${fill(p)}"></i>`).join('')}</span>
+      <span class="tx"><span class="nm">${esc(c.nombre)}</span><span class="sub">${controla(c.clave) ? `Tienes ${n} de ${l.length}` : 'No cuenta para outfits'}</span></span>
+      <span class="fin">${controla(c.clave) ? `<span class="badge ${d ? 'ok' : 'gris'}">${d} disp.</span>` : ''}${FLECHA}</span></button>`;
+  }).join('')}</div>`;
+}
+function listaFalta(){
+  const f = faltantes(), claves = f.filter(x => x.abre > 0).slice(0, 3), resto = f.filter(x => claves.indexOf(x) < 0);
+  const sub = x => nomCat(x.p.categoria) + (x.abre ? '' : ' · ') + (x.abre ? '' : x.uso ? 'Va en ' + plural(x.uso, 'outfit', 'outfits') + ', con otras que faltan' : 'No aparece en ninguna combinación');
+  if (!f.length) return `<div class="vacio"><p class="h2">No te falta nada</p>Tienes todas las prendas de tu paleta.</div>`;
+  return (claves.length ? `<section class="seccion-compra"><div class="cab-sec"><span class="ico-fila">${ICO_BOLSA}</span><div><p class="h2">Conviene conseguir primero</p><p class="nota">Cada una completa outfits que hoy no salen.</p></div></div>
+      <div class="lista">${claves.map(x => filaPrenda(x.p, sub(x))).join('')}</div></section>` : '')
+    + (resto.length ? `<details class="mas"><summary>Ver ${claves.length ? 'las otras ' : 'las '}${resto.length} que faltan ${FLECHA}</summary><div class="lista">${resto.map(x => filaPrenda(x.p, sub(x))).join('')}</div></details>` : '');
+}
+function vInventario(){
+  if (invSub && CAT[invSub]) {
+    const l = FUENTE[invSub].filter(p => !p.fija);
+    return cabeza(nomCat(invSub), '', { a: 'inv-sub', t: 'Inventario' })
+      + `<p class="txt2" id="inv-cuantas" style="margin-top:-6px">${tengoDe(l, controla(invSub))}</p>
+      <div class="lista mt2" id="inv-lista">${l.map(p => filaPrenda(p, '')).join('')}</div>
+      <p class="nota mt2">El interruptor marca si la tienes. El número indica en cuántos outfits va hoy cada prenda (o cuántos abriría, con «+»). Toca una prenda para editarla.</p>`;
+  }
+  return cabeza() + htmlResumen()
+    + `<div class="mt2">${seg('inv', [['tengo', 'Mis prendas'], ['falta', 'Me falta']], invVista, 'Vista del inventario')}</div>`
+    + (invVista === 'tengo'
+      ? `<label class="buscar">${ICO_LUPA}<input type="search" id="inv-buscar" value="${esc(invBuscar)}" placeholder="Buscar por nombre, color o familia" autocomplete="off" enterkeyhint="search" aria-label="Buscar prenda"></label>
+        ${htmlFamilias()}<div id="inv-lista">${listaTengo()}</div>`
+      : `<div id="inv-lista">${listaFalta()}</div>`);
+}
+function refrescarInventario(){
+  const r = $('resumen'); if (r) r.outerHTML = htmlResumen();
+  const l = $('inv-lista'); if (!l) return;
+  if (invSub) render(); else l.innerHTML = invVista === 'tengo' ? listaTengo() : listaFalta();
+}
+const badgePrenda = p => !controla(p.categoria) ? '<span class="badge gris">No cuenta para outfits</span>' : !p.tengo ? '<span class="badge gris">No la tienes</span>' : p.disponible ? '<span class="badge ok">Disponible</span>' : '<span class="badge pausa">En pausa</span>';
+function hojaPrenda(id){
+  const p = PID[id]; if (!p) return;
+  const cara = ['superior', 'capa', 'trabajo'].indexOf(p.categoria) >= 0, acc = p.categoria === 'accesorios', off = !controla(p.categoria);
+  const fams = []; D.prendas.forEach(x => { if (x.familia && fams.indexOf(x.familia) < 0) fams.push(x.familia); });
+  const color = (idc, idh, valor, etiqueta) => `<div class="campo"><span>${etiqueta}</span><div class="color-in">
+      <input type="color" id="${idc}" data-par="${idh}" value="${hexOk(valor) ? String(valor).toLowerCase() : '#888888'}" aria-label="Elegir ${etiqueta.toLowerCase()}">
+      <input type="text" id="${idh}" data-par="${idc}" value="${esc(valor || '')}" placeholder="#1F5560" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Código HEX"></div></div>`;
+  abrirHoja(nomCat(p.categoria), `
+    <div class="pz-cab">${muestra(p)}<span class="tx"><span class="nm">${esc(p.nombre)}${estrella(p)}</span><span class="sub">${esc([p.hex, p.familia].filter(Boolean).join(' · '))}</span>
+      <span class="sub" id="pr-estado">${badgePrenda(p)}</span></span></div>
+    ${p.nota ? `<p class="txt2 mt1">${esc(p.nota)}</p>` : ''}
+    <div class="lista mt3">
+      <div class="fila"><span class="tx"><span class="nm">La tengo</span></span>${sw('tengo', p.tengo, `data-id="${esc(p.id)}"`, 'La tengo')}</div>
+      <div class="fila"><span class="tx"><span class="nm">Disponible</span><span class="sub">Apágalo si está en la lavandería o prestada.</span></span>${sw('disp', p.disponible, `data-id="${esc(p.id)}"`, 'Disponible')}</div>
+    </div>
+    <p class="nota mt1">${off ? 'Esta categoría no cuenta para outfits (Perfil › Preferencias).' : 'Se guarda al momento.'}</p>
+    ${htmlOutfitsPrenda(p)}
+    <details class="mas"><summary>Editar nombre, color y nota ${FLECHA}</summary>
+      <label class="campo"><span>Nombre</span><input type="text" id="f-nombre" value="${esc(p.nombre)}"></label>
+      ${color('f-color', 'f-hex', p.hex, acc ? 'Color del metal' : 'Color')}
+      ${acc ? color('f-color2', 'f-hex2', p.hex2, 'Color del armazón') : ''}
+      ${cara ? `<div class="campo"><span>Qué tanto te favorece (5 = color estrella)</span>${seg('f-nivel', [['', '–'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']], String(p.nivel || ''), 'Nivel')}</div>` : ''}
+      <label class="campo"><span>Familia de color</span><select id="f-familia"><option value="">Sin familia</option>${fams.map(f => `<option ${p.familia === f ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
+      <label class="campo"><span>Nota</span><textarea id="f-nota">${esc(p.nota || '')}</textarea></label>
+      <div class="pila"><button class="btn prim" type="button" data-a="guardar-prenda" data-id="${esc(id)}">Guardar cambios</button></div>
+    </details>`);
+}
+
+/* ---------- Perfil: un menú corto; cada sección se abre aparte ---------- */
+const NIVEL_TXT = n => n === 5 ? 'Color estrella' : n === 4 ? 'Muy bueno' : n > 0 ? 'Con moderación' : 'Sin nivel';
+function gruposPerfil(){
+  const grupos = [];
+  D.perfil.forEach(r => {
+    if (r.clave === 'estacion' || r.clave === 'resumen') return;
+    const n = r.grupo || 'Otros'; let g = grupos.find(x => x.n === n); if (!g) grupos.push(g = { n, filas: [] }); g.filas.push(r);
+  });
+  return grupos;
+}
+/* Datos cortos del análisis que se muestran como fichas (los que existan en tu hoja) */
+const FICHAS = ['subtono', 'temperatura', 'valor', 'profundidad', 'intensidad', 'contraste'];
+function vPerfil(){
+  if (perfSub) return subPerfil();
+  const sup = FUENTE.superior || [], estrellas = sup.filter(c => Number(c.nivel) === 5 && hexOk(c.hex));
+  const avisosN = avisos.length + (cola.length ? 1 : 0);
+  const fila = (a, v, t, s, alerta, ico) => `<button type="button" class="fila" data-a="${a}" data-v="${esc(v)}">${ico ? `<span class="ico-fila">${ico}</span>` : ''}<span class="tx"><span class="nm">${esc(t)}</span>${s ? `<span class="sub ${alerta ? 'ojo' : ''}">${esc(s)}</span>` : ''}</span>${FLECHA}</button>`;
+  const fichas = FICHAS.map(k => D.perfil.find(r => r.clave === k)).filter(r => r && String(r.valor) !== '').slice(0, 3);
+  if (!fichas.some(r => r.clave === 'contraste')) fichas.push({ etiqueta: 'Contraste', valor: NIV_CONTRASTE[metaContraste()] });
+  const evitar = D.evitar.filter(e => hexOk(e.hex));
+  const icoGrupo = n => /preferencias/i.test(n) ? ICO_AJUSTES : /reglas/i.test(n) ? ICO_LIBRO : ICO_LISTA;
+  return cabeza() + `<section class="card heroe"><span class="badge acc">Mi análisis de color</span>
+      <p class="estacion">${esc(pref.estacion || 'Sin estación')}</p>
+      ${pref.resumen ? `<p class="txt2 mt1">${esc(pref.resumen)}</p>` : ''}
+      <div class="datos3">${fichas.slice(-3).map(r => `<div><span class="etq">${esc(String(r.etiqueta || r.clave).replace(/ personal$/i, ''))}</span><b>${esc(r.valor)}</b></div>`).join('')}</div>
+      ${estrellas.length ? `<div class="rotulo"><span class="etq">★ Tus colores estrella</span><button type="button" class="link" data-a="perf-sub" data-v="paleta">Ver paleta</button></div>
+        <div class="estrellas" data-g="estrellas">${estrellas.map(c => `<button type="button" data-a="ver-estrella" data-v="p:${esc(c.id)}"><b style="${fill(c)}"></b>${esc(corto(c.nombre))}</button>`).join('')}</div>` : ''}
+      ${evitar.length ? `<span class="etq mt2">Evitar cerca de la cara</span><div class="evitar">${evitar.map(e => `<span><i style="background:${e.hex}"></i>${esc(corto(e.nombre))}</span>`).join('')}</div>` : ''}
+      <div class="acciones mt1"><button type="button" class="link" data-a="editar-perfil" data-k="estacion">Editar estación</button>${pref.resumen != null ? `<button type="button" class="link" data-a="editar-perfil" data-k="resumen">Editar resumen</button>` : ''}</div></section>
+    <button type="button" class="probador-card" data-a="probador"><span class="ico-fila">${ICO_CAM}</span><span class="tx"><span class="nm">Probador de color</span><span class="sub">Toma una foto de una tela y compárala con tu paleta</span></span>${FLECHA}</button>
+    <div class="lista mt2">
+      ${fila('perf-sub', 'paleta', 'Mi paleta', plural(sup.length, 'color', 'colores') + ' · toca uno para ver su detalle', false, ICO_PALETA)}
+      ${fila('perf-sub', 'estilos', 'Estilos de combinación', 'Monocromática, análoga, complementaria y más', false, ICO_CIRCULOS)}
+    </div>
+    <div class="lista mt2">${gruposPerfil().map(g => fila('perf-sub', g.n, g.n, '', false, icoGrupo(g.n))).join('')}
+      ${fila('perf-sub', 'conexion', 'Conexión con Google Sheets', avisosN ? (cola.length ? plural(cola.length, 'cambio sin enviar', 'cambios sin enviar') : plural(avisos.length, 'aviso', 'avisos') + ' en tus datos') : 'Todo al día', !!avisosN, ICO_NUBE)}</div>`;
+}
+function inspector(key){
+  if (!key) return '';
+  if (key.indexOf('e:') === 0) {
+    const e = D.evitar[Number(key.slice(2))]; if (!e) return '';
+    return `<div class="card"><div class="fila" style="padding:0">${muestra(e)}<span class="tx"><span class="nm">${esc(e.nombre)}</span><span class="sub ojo">Evitar cerca de la cara</span></span></div>${e.motivo || e.nota ? `<p class="txt2 mt2">${esc(e.motivo || e.nota)}</p>` : ''}</div>`;
+  }
+  const c = PID[key.slice(2)]; if (!c) return '';
+  const n = Number(c.nivel) || 0, combos = D.combinaciones.filter(x => x.superior === c.id && !(x.activa === false || x.activa === 'FALSE')).length;
+  /* De qué tipo son las combinaciones de este color (con toda la paleta, la tengas o no) */
+  const tn = {}; TODOS.personal.forEach(o => { if (o.superior === c.id) tn[estiloDe(o, 'normal')] = 1; });
+  const tipos = ESTILOS.filter(e => tn[e.id]);
+  return `<div class="card"><div class="fila" style="padding:0">${muestra(c)}<span class="tx"><span class="nm">${esc(c.nombre)}${estrella(c)}</span><span class="sub">${esc(c.hex || '')}</span></span></div>
+    <p class="txt2 mt2">${NIVEL_TXT(n)} · ${c.tengo ? 'La tienes' : 'No la tienes'} · ${plural(combos, 'combinación', 'combinaciones')}</p>
+    ${tipos.length ? `<div class="chips mt1">${tipos.map(e => `<span class="chip">${bolitas(e.ej)}${esc(e.nombre)}</span>`).join('')}</div>` : ''}${c.nota ? `<p class="nota mt1">${esc(c.nota)}</p>` : ''}</div>`;
+}
+function subPerfil(){
+  const atras = { a: 'perf-sub', t: 'Perfil' };
+  if (perfSub === 'paleta') {
+    const sup = FUENTE.superior || [], est = sup.filter(c => Number(c.nivel) === 5);
+    const selKey = perfSel || (est[0] ? 'p:' + est[0].id : sup[0] ? 'p:' + sup[0].id : null);
+    const tira = (titulo, lista, no) => lista.length ? `<h3 class="h3">${titulo}</h3><div class="lista paleta">${lista.map(({ c, key }) =>
+      `<button type="button" class="pal ${no ? 'no' : ''} ${selKey === key ? 'sel' : ''}" data-a="ver-color" data-v="${esc(key)}" aria-pressed="${selKey === key}"><b style="${fill(c)}"></b>${esc(corto(c.nombre))}</button>`).join('')}</div>` : '';
+    const k = l => l.map(c => ({ c, key: 'p:' + c.id }));
+    return cabeza('Mi paleta', '', atras) + inspector(selKey)
+      + tira('Colores estrella', k(est)) + tira('Muy buenos', k(sup.filter(c => Number(c.nivel) === 4)))
+      + tira('Con moderación', k(sup.filter(c => Number(c.nivel) > 0 && Number(c.nivel) <= 3)))
+      + tira('Evitar cerca de la cara', D.evitar.map((c, i) => ({ c, key: 'e:' + i })), true);
+  }
+  if (perfSub === 'estilos') {
+    return cabeza('Estilos de combinación', '', atras)
+      + `<p class="nota">Cada outfit se clasifica por sus colores. Elige un estilo en Hoy o en Armar para filtrar.</p>
+      <div class="mt2">${ESTILOS.map(e => htmlEstilo(e, true)).join('')}</div>
+      <h3 class="h3">Claves que sirven con cualquier estilo</h3>
+      <ol class="lista claves">${CLAVES_COLOR.map(([t, d]) => `<li><span class="tx"><span class="nm">${esc(t)}</span><span class="sub">${esc(d)}</span></span></li>`).join('')}</ol>`;
+  }
+  if (perfSub === 'conexion') {
+    const cuando = D.cuando ? new Date(D.cuando).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'nunca';
+    return cabeza('Conexión', '', atras) + `<div class="lista">
+        <div class="fila"><span class="tx nm">Última actualización</span><span class="valor">${esc(cuando)}</span></div>
+        <div class="fila"><span class="tx nm">Cambios sin enviar</span><span class="valor" id="n-cola">${cola.length}</span></div></div>
+      ${avisos.length ? `<h3 class="h3">${plural(avisos.length, 'aviso', 'avisos')} en tus datos</h3><ul class="lista reglas">${avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+      <div class="pila"><button class="btn prim" type="button" data-a="actualizar">Actualizar datos</button>
+      ${cola.length ? `<button class="btn sec" type="button" data-a="descartar">Descartar cambios sin enviar</button>` : ''}</div>
+      <div class="acciones mt2"><button class="link" type="button" data-a="cambiar-url">Cambiar URL del Apps Script</button></div>`;
+  }
+  const g = gruposPerfil().find(x => x.n === perfSub);
+  if (!g) { perfSub = null; return vPerfil(); }
+  const sup = FUENTE.superior || [];
+  const filaPerfil = r => {
+    const et = esc(r.etiqueta || r.clave);
+    if (r.tipo === 'si_no') return `<div class="fila"><span class="tx nm">${et}</span>${sw('pref-sw', si(r.valor), `data-k="${esc(r.clave)}"`, r.etiqueta)}</div>`;
+    if (r.tipo === 'lista') { const ops = String(r.opciones || '').split('|').filter(Boolean); if (ops.indexOf(String(r.valor)) < 0) ops.unshift(String(r.valor));
+      return `<div class="fila"><span class="tx nm">${et}</span><select data-c="perfil" data-k="${esc(r.clave)}" aria-label="${et}">${ops.map(v => `<option ${String(r.valor) === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`; }
+    if (r.tipo === 'color') { const ops = sup.filter(c => Number(c.nivel) === 5 && hexOk(c.hex) && luz(c.hex) < 50);
+      return `<div class="fila"><span class="tx"><span class="nm">${et}</span><span class="sub">Solo se usa en el botón principal.</span></span><span class="colores">${ops.map(c => `<button type="button" data-a="color-app" data-v="${c.hex}" style="${fill(c)}" aria-pressed="${mismoHex(r.valor, c.hex)}" aria-label="${esc(c.nombre)}"></button>`).join('')}</span></div>`; }
+    return `<button type="button" class="fila" data-a="editar-perfil" data-k="${esc(r.clave)}"><span class="tx"><span class="sub" style="margin:0">${et}</span><span class="nm">${esc(r.valor === '' ? 'Sin dato' : r.valor)}</span></span>${FLECHA}</button>`;
+  };
+  let extra = '';
+  if (/reglas/i.test(g.n)) {
+    const nom = id => PID[id] ? corto(PID[id].nombre).toLowerCase() : id, li = [];
+    Object.keys(R.cinturon).forEach(z => li.push(`<li><b>Zapato ${esc(nom(z))}</b>: cinturón ${esc(R.cinturon[z].map(nom).join(' o '))}</li>`));
+    Object.keys(R.acc).forEach(b => li.push(`<li><b>${b === '*' ? 'Cualquier otro cinturón' : 'Cinturón ' + esc(nom(b))}</b>: ${esc(R.acc[b].map(nom).join(' o '))}</li>`));
+    Object.keys(R.invisibles).forEach(z => li.push(`<li><b>Zapato ${esc(nom(z))}</b>: calcetines invisibles</li>`));
+    Object.keys(R.uniPant).forEach(u => li.push(`<li><b>Playera ${esc(nom(u))}</b>: pantalón ${esc(R.uniPant[u].map(nom).join(', '))}${R.uniCapa[u] ? '; capa ' + esc(R.uniCapa[u].map(nom).join(', ')) : ''}</li>`));
+    extra = `<details class="mas"><summary>Reglas que aplica la app ${FLECHA}</summary><ul class="lista reglas">${li.join('')}</ul><p class="nota mt1">Se cambian en la hoja Reglas de tu Google Sheets.</p></details>`;
+  }
+  if (/preferencias/i.test(g.n)) extra = `<h3 class="h3">Categorías que cuentan para el inventario</h3><div class="lista">${D.categorias.filter(c => FUENTE[c.clave]).map(c =>
+    `<div class="fila"><span class="tx nm">${esc(c.nombre)}</span>${sw('cat-inv', c.usa_inventario !== false, `data-k="${esc(c.clave)}"`, c.nombre)}</div>`).join('')}</div>`;
+  return cabeza(g.n, /preferencias/i.test(g.n) ? 'Los cambios se guardan al momento' : '', atras) + `<div class="lista">${g.filas.map(filaPerfil).join('')}</div>` + extra;
+}
+function hojaTexto(k){
+  const r = D.perfil.find(x => x.clave === k); if (!r) return;
+  abrirHoja(r.etiqueta || r.clave, `<label class="campo" style="margin-top:8px"><span>${esc(r.grupo || '')}</span><textarea id="f-texto">${esc(r.valor)}</textarea></label>`,
+    `<button class="btn prim" type="button" data-a="guardar-texto" data-k="${esc(k)}">Guardar</button>`);
+}
+
+/* ---------- Probador de color ---------- */
+function hojaProbador(){
+  abrirHoja('Probador de color', `
+    <p class="txt2">Toma una foto con luz de día y toca la tela para leer su color.</p>
+    <p class="nota mt1">La cámara cambia un poco los tonos: úsalo como guía, no como veredicto final.</p>
+    <div class="pila"><button class="btn prim" type="button" data-a="elegir-foto">${ICO_CAM}Tomar o elegir foto</button></div>
+    <input type="file" id="pr-foto" class="vh" accept="image/*">
+    <div class="lienzo" id="pr-lienzo" hidden><canvas id="pr-canvas"></canvas><i class="mira" id="pr-mira" hidden></i></div>
+    <details class="mas"><summary>O escribe el color a mano ${FLECHA}</summary><div class="campo"><div class="color-in">
+      <input type="color" id="pr-color" data-par="pr-hex" value="#8b4e36" aria-label="Elegir color">
+      <input type="text" id="pr-hex" data-par="pr-color" placeholder="#8B4E36" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Código HEX"></div></div></details>
+    <div id="pr-res" class="mt3"></div>`);
+  const cv = $('pr-canvas');
+  cv.addEventListener('click', e => {
+    if (!cv.width || !cv.height) return;
+    const r = cv.getBoundingClientRect();
+    const x = Math.max(0, Math.min(cv.width - 1, Math.round((e.clientX - r.left) * cv.width / r.width)));
+    const y = Math.max(0, Math.min(cv.height - 1, Math.round((e.clientY - r.top) * cv.height / r.height)));
+    const sx = Math.max(0, x - 4), sy = Math.max(0, y - 4), sw = Math.min(9, cv.width - sx), sh = Math.min(9, cv.height - sy);
+    const px = cv.getContext('2d', { willReadFrequently: true }).getImageData(sx, sy, sw, sh).data;
+    let s = [0, 0, 0], n = 0;
+    for (let i = 0; i < px.length; i += 4) { if (px[i + 3] === 0) continue; s[0] += px[i]; s[1] += px[i + 1]; s[2] += px[i + 2]; n++; }
+    if (!n) return;
+    const hex = '#' + s.map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('').toUpperCase();
+    const mira = $('pr-mira'); mira.hidden = false; mira.style.left = (x / cv.width * 100) + '%'; mira.style.top = (y / cv.height * 100) + '%'; mira.style.background = hex;
+    $('pr-color').value = hex.toLowerCase(); $('pr-hex').value = hex; mostrarEvaluacion(hex);
+  });
+}
+function cargarFoto(file){
+  if (!file) return;
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const cv = $('pr-canvas'); if (!cv) return;
+    const k = Math.min(1, 1100 / Math.max(img.width, img.height));
+    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, cv.width, cv.height);
+    $('pr-lienzo').hidden = false; $('pr-mira').hidden = true;
+    $('pr-res').innerHTML = '<p class="nm">Ahora toca la prenda en la foto.</p>';
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('No se pudo abrir esa imagen.'); };
+  img.src = url;
+}
+function mostrarEvaluacion(hex){
+  const box = $('pr-res'); if (!box || !hexOk(hex)) return;
+  const { lista, parecido } = evaluarColor(hex), top = lista[0];
+  if (!top) { box.innerHTML = '<p class="txt2">Tu paleta aún no tiene colores con HEX para comparar.</p>'; return; }
+  const cerca = d => d < 8 ? 'casi igual' : d < 15 ? 'parecido' : d < 25 ? 'algo parecido' : 'lejano';
+  let ver, clase = '';
+  if (top.evitar && top.d < 15) { ver = 'Se parece a un tono que conviene evitar cerca de la cara'; clase = 'ojo'; }
+  else if (top.d < 10) { const n = Number(top.c.nivel) || 0; ver = n === 5 ? '✓ Es de tus colores estrella' : n === 4 ? '✓ Está en tu paleta' : 'Está en tu paleta, con moderación'; }
+  else if (top.d < 20) ver = 'Cercano a tu paleta';
+  else { ver = 'No se parece a ningún color de tu paleta'; clase = 'ojo'; }
+  box.innerHTML = `<div class="card"><div class="fila" style="padding:0"><span class="sw40" style="background:${hex}"></span><span class="tx"><span class="etq">Color leído</span><span class="nm">${hex}</span></span></div>
+    <p class="h2 mt2 ${clase}">${ver}</p>
+    <h3 class="h3">Lo más parecido de tu paleta</h3><div class="lista">${lista.slice(0, 3).map(x => `<div class="fila">${muestra(x.c)}<span class="tx"><span class="nm">${esc(x.c.nombre)}</span><span class="sub">${x.evitar ? 'Evitar' : NIVEL_TXT(Number(x.c.nivel) || 0)} · ${cerca(x.d)}</span></span></div>`).join('')}</div>
+    ${parecido.length ? `<h3 class="h3">Ya tienes algo parecido</h3><div class="lista">${parecido.slice(0, 3).map(x => `<div class="fila">${muestra(x.p)}<span class="tx"><span class="nm">${esc(x.p.nombre)}</span><span class="sub">${esc(nomCat(x.p.categoria))} · ${cerca(x.d)}</span></span></div>`).join('')}</div>` : ''}</div>`;
+}
+
+/* ---------- Hoja inferior, aviso y primera vez ---------- */
+/* La hoja aparece sin animación. Arriba: título y cerrar. Abajo (si hay): la acción principal fija. */
+let scrollGuardado = 0, invScroll = 0, perfScroll = 0;
+function abrirHoja(titulo, cuerpo, pie){
+  const h = $('hoja'), yaAbierta = !h.hidden, st = h.scrollTop;
+  $('hoja-in').innerHTML = `<div class="tope" id="tope"><div class="asa"></div><div class="cab"><h2 id="hoja-titulo">${esc(titulo)}</h2><button type="button" class="cerrar" data-a="cerrar" aria-label="Cerrar">${ICO_X}</button></div></div>
+    <div class="cuerpo">${cuerpo}</div>${pie ? `<div class="pie">${pie}</div>` : ''}`;
+  h.style.transform = ''; $('velo').style.opacity = '';
+  $('velo').hidden = false; h.hidden = false; h.scrollTop = yaAbierta ? st : 0;
+  const tope = $('tope'); if (tope) tope.classList.toggle('con-linea', h.scrollTop > 4);
+  if (!document.body.classList.contains('bloq')) {
+    scrollGuardado = window.scrollY;
+    const safeTop = parseFloat(getComputedStyle(document.documentElement).paddingTop) || 0;
+    document.body.style.top = (safeTop - scrollGuardado) + 'px';
+    document.body.classList.add('bloq');
+  }
+  /* Con teclado: el foco entra a la ventana para que Tab y Esc funcionen dentro de ella */
+  if (!h.contains(document.activeElement)) { try { h.focus({ preventScroll: true }); } catch (e) {} }
+}
+function cerrarHoja(){
+  const h = $('hoja'); $('velo').hidden = true; h.hidden = true; h.style.transform = ''; $('velo').style.opacity = '';
+  if (document.body.classList.contains('bloq')) { document.body.classList.remove('bloq'); document.body.style.top = ''; window.scrollTo(0, scrollGuardado); }
+}
+/* Deslizar la hoja hacia abajo también la cierra (solo se mueve con tu dedo) */
+(function arrastreHoja(){
+  const h = $('hoja'); let x0 = null, y0 = null, dy = 0, enTope = false, arrastrando = false;
+  const soltar = () => { x0 = null; y0 = null; dy = 0; enTope = false; arrastrando = false; h.style.transform = ''; };
+  h.addEventListener('scroll', () => { const t = $('tope'); if (t) t.classList.toggle('con-linea', h.scrollTop > 4); }, { passive: true });
+  h.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { soltar(); return; }
+    enTope = !!e.target.closest('.tope') && !e.target.closest('button');
+    if (enTope || (h.scrollTop <= 0 && !e.target.closest('input,textarea,select,canvas,.pie'))) {
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dy = 0; arrastrando = false;
+    } else { x0 = null; y0 = null; }
+  }, { passive: true });
+  h.addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    if (e.touches.length !== 1) { soltar(); return; }
+    const dx = e.touches[0].clientX - x0;
+    dy = e.touches[0].clientY - y0;
+    if (!arrastrando) {
+      if (dy < -6 && !enTope) { soltar(); return; }
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) { soltar(); return; }
+      if (dy <= 8 || (h.scrollTop > 0 && !enTope)) return;
+      arrastrando = true;
+    }
+    if (dy <= 0) { dy = 0; h.style.transform = ''; return; }
+    e.preventDefault(); h.style.transform = `translateY(${dy}px)`;
+  }, { passive: false });
+  h.addEventListener('touchend', () => { if (y0 == null) return; const cerrar = arrastrando && dy > 110; soltar(); if (cerrar) cerrarHoja(); });
+  h.addEventListener('touchcancel', soltar);
+})();
+let relojToast;
+/* Aviso breve, solo para confirmar o avisar de un problema. accion = {texto, fn} agrega un botón (por ejemplo, Deshacer). */
+function toast(msg, ms, accion){
+  const t = $('toast'); t.innerHTML = '';
+  const s = document.createElement('span'); s.textContent = msg; t.appendChild(s);
+  if (accion) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = accion.texto;
+    b.addEventListener('click', ev => { ev.stopPropagation(); t.classList.remove('ver'); clearTimeout(relojToast); try { accion.fn(); } catch (err) { console.error(err); } });
+    t.appendChild(b);
+  }
+  t.classList.add('ver');
+  clearTimeout(relojToast); relojToast = setTimeout(() => t.classList.remove('ver'), ms || 2500);
+}
+/* Confirmación en el mismo botón: se pone «✓ …» y luego sigue */
+function confirmar(btn, texto, despues){
+  if (btn) { btn.classList.remove('prim', 'sec'); btn.classList.add('hecho'); btn.textContent = '✓ ' + texto; btn.disabled = true; }
+  setTimeout(() => { try { despues(); } catch (e) { console.error(e); } }, 700);
+}
+
+function mostrarApp(){ $('setup').hidden = true; $('app').hidden = false; render(); }
+function mostrarSetup(puedeCancelar){
+  cerrarHoja(); $('app').hidden = true; $('setup').hidden = false;
+  $('setup-url').value = API || ''; $('setup-err').textContent = ''; $('setup-cancel').hidden = !puedeCancelar; subir();
+}
+async function conectar(){
+  const url = $('setup-url').value.trim(), err = $('setup-err'), b = $('setup-ok');
+  if (!/^https?:\/\/\S+$/.test(url)) { err.textContent = 'Pega la URL completa. Empieza con https://script.google.com/'; return; }
+  if (/docs\.google\.com|\/edit(\?|#|$)/.test(url)) { err.textContent = 'Esa es la dirección de la hoja o del editor. Necesitas la URL de la aplicación web, la que termina en /exec.'; return; }
+  if (/\/dev(\?|$)/.test(url)) { err.textContent = 'La URL de prueba (/dev) solo funciona con tu sesión de Google. Usa la que termina en /exec.'; return; }
+  /* Cambiar de URL descarta lo pendiente: se pregunta antes en vez de perderlo en silencio */
+  if (API && url !== API && cola.length && !confirm(`Tienes ${plural(cola.length, 'cambio sin enviar', 'cambios sin enviar')} a la hoja anterior. Si cambias de URL se descartan. ¿Continuar?`)) return;
+  b.disabled = true; b.textContent = 'Conectando…'; err.textContent = '';
+  try {
+    const d = await apiLeer(url, 'load');
+    if (!datosValidos(d)) throw new Error((d && d.error) || 'NO_JSON');
+    if (url !== API) { cola = []; ls.set(K.cola, cola); }
+    API = url; ls.set(K.url, API); usarDatos(d); preferenciasIniciales(); revalidar(); mostrarApp(); toast('✓ Conectado a tu hoja');
+  } catch (e) {
+    /* Si la implementación no es pública, Google responde con su página de inicio de sesión y el navegador la bloquea: se ve como falla de red. */
+    err.textContent = e.message === 'RED' ? 'No se pudo leer esa URL. Revisa tu conexión y que la implementación tenga acceso «Cualquier usuario».' : textoError(e);
+  }
+  finally { b.disabled = false; b.textContent = 'Conectar'; }
+}
+function preferenciasIniciales(){
+  modo = pref.modo_inicial === 'Trabajo' ? 'trabajo' : 'normal';
+  az.modo = modo; sincronizarAzar();
+  vista = null;
+}
+
+/* ============================================================
+   6. ACCIONES Y ARRANQUE
+   Cada acción responde al instante: el interruptor cambia,
+   el botón se marca con ✓ o la fila se resalta.
+   ============================================================ */
+const encender = (el, on) => el.setAttribute('aria-checked', String(!!on));
+const irA = t => { tab = t; invSub = null; perfSub = null; $('toast').classList.remove('ver'); render(); subir(); };
+
+const ACC = {
+  tab(el){ irA(el.dataset.v); },
+  actualizar(){ actualizar(); },
+  descartar(){ descartarCola(); },
+  cerrar(){ cerrarHoja(); },
+  seg(el){
+    const n = el.dataset.n, v = el.dataset.v;
+    if (n === 'modo') cambiarModo(v);
+    else if (n === 'azmodo') { if (az.modo !== v) { az.modo = v; az.fijas = []; sortear(); render(); } }
+    else if (n === 'inv') { invVista = v; render(); }
+    /* Esta opción se guarda en Perfil, así la app y la hoja dicen lo mismo */
+    else if (n === 'azcapa') { ponerPref('azar_capa', v); az.fijas = az.fijas.filter(k => k !== 'capa'); sortear(); az.listo = true; render(); hojaOpcionesHoy(); }
+    else if (n === 'f-nivel') el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === el)));
+  },
+  /* Armar */
+  ir(el){ ir(el.dataset.k); },
+  elegir(el){ elegir(vista, el.dataset.id); },
+  quitar(el){ delete sel[el.dataset.k]; orden = orden.filter(x => x !== el.dataset.k); render(); },
+  'sin-cambio'(){ sinCambio = true; delete sel.superior; orden = orden.filter(x => x !== 'superior'); const nx = siguiente('superior'); ir(nx === 'final' && !completo() ? primeraObligatoria() : nx); },
+  'agregar-cambio'(){ sinCambio = false; ir('superior'); },
+  completar(){
+    let pool = filtrar(sel);
+    if (modo === 'trabajo' && !sel.superior && !sinCambio && si(pref.trabajo_con_cambio)) { const c = porEstilo(COMBINADOS.filter(o => coincide(o, sel)), modo, estiloArmar); if (c.length) pool = c; }
+    if (!pool.length) return;
+    ponerEnSel(elegirConPeso(pool, modo));
+    if (modo === 'trabajo' && !sel.superior) sinCambio = true;
+    ir('final');
+  },
+  'ver-off'(){ verOff = !verOff; render(); },
+  'poner-capa'(el){
+    const id = el.dataset.id;
+    if (el.dataset.ctx === 'hoy') { const o = az.actual, x = o && poolDe(az.modo, o).find(x => x.capa === id && CAMPOS.every(k => k === 'capa' || igual(x, o, k))); if (x) { az.actual = x; recalcularTotalHoy(); } }
+    else { sel.capa = id; orden = orden.filter(x => x !== 'capa'); orden.push('capa'); }
+    marcada = 'capa'; render();
+  },
+  atras(){ if (historial.length) { vista = historial.pop(); render(); subir(); } },
+  reiniciar(){ reiniciar(); },
+  favorito(){ alternarFav(modo, outfitDeSel()); render(); },
+  'paleta-completa'(){ ponerPref('solo_inventario', false); render(); },
+  /* Estilos de combinación */
+  'elegir-estilo'(el){
+    const v = ESTILO[el.dataset.v] ? el.dataset.v : '';
+    if (el.dataset.ctx === 'hoy') { if (estiloHoy === v) return; estiloHoy = v; guardarEstilos(); sortear(); az.listo = true; }
+    else { if (estiloArmar === v) return; estiloArmar = v; guardarEstilos(); revalidar(); }
+    render();
+  },
+  'ver-estilo'(el){ hojaEstilo(el.dataset.v); },
+  'guia-estilos'(){ cerrarHoja(); tab = 'perfil'; perfSub = 'estilos'; invSub = null; render(); subir(); },
+  'probar-estilo'(el){
+    const v = el.dataset.v; if (!ESTILO[v]) return;
+    estiloHoy = v; guardarEstilos();
+    if (!porEstilo(PERSONAL, 'normal', v).length) az.modo = 'trabajo'; else if (!porEstilo(TRABAJO.concat(COMBINADOS), 'trabajo', v).length) az.modo = 'normal';
+    az.fijas = []; az.playera = ''; sortear(); az.listo = true; cerrarHoja(); irA('hoy');
+  },
+  /* Una prenda del outfit (Hoy y Armar) */
+  pieza(el){ hojaPieza(el.dataset.ctx, el.dataset.k); },
+  'elegir-alt'(el){
+    const ctx = el.dataset.ctx, k = el.dataset.k, { m, o } = contextoOutfit(ctx); if (!o) return;
+    const a = alternativas(m, o, k, ctx === 'hoy' ? fijasHoy(k) : []).find(x => x.p.id === el.dataset.id); if (!a) return;
+    if (ctx === 'hoy') { az.actual = a.x; if (k === 'trabajo' && az.playera) az.playera = a.x.trabajo; az.recientes.push(claveVisual(a.x)); if (az.recientes.length > 12) az.recientes.shift(); recalcularTotalHoy(); }
+    else { if (estiloArmar && estiloDe(a.x, m) !== estiloArmar) { estiloArmar = ''; guardarEstilos(); } ponerEnSel(a.x); }
+    /* La ventana no se cierra: se vuelve a dibujar con la nueva prenda marcada, para seguir probando */
+    marcada = k; render(); hojaPieza(ctx, k);
+  },
+  fijar(el){ const k = el.dataset.k, i = az.fijas.indexOf(k); if (i >= 0) az.fijas.splice(i, 1); else az.fijas.push(k); encender(el, i < 0); recalcularTotalHoy(); render(); },
+  /* Hoy */
+  'az-otro'(){ sortear(); render(); },
+  'hoy-opciones'(){ hojaOpcionesHoy(); },
+  'az-playera'(el){ az.playera = el.dataset.id; az.fijas = az.fijas.filter(k => k !== 'trabajo'); sortear(); az.listo = true; render(); hojaOpcionesHoy(); },
+  'az-cambio'(el){ ponerPref('trabajo_con_cambio', !az.cambio); az.fijas = az.fijas.filter(k => k !== 'superior'); sortear(); az.listo = true; render(); hojaOpcionesHoy(); },
+  'az-fav'(){ if (az.actual) { alternarFav(az.modo, az.actual); render(); } },
+  'az-ajustar'(){ if (az.actual) abrirEnArmar(az.modo, az.actual); },
+  /* Favoritos */
+  'fav-filtro'(el){ favFiltro = el.dataset.v; render(); },
+  'fav-orden'(){ favOrden = favOrden === 'usados' ? 'recientes' : 'usados'; render(); },
+  'ver-fav'(el){ hojaFavorito(el.dataset.id); },
+  'guardar-fav'(el){
+    const f = D.favoritos.find(x => String(x.id) === el.dataset.id); if (!f) return;
+    const cambios = {}, nombre = $('f-nombre').value.trim(), nota = $('f-nota').value.trim();
+    if (nombre !== (f.nombre || '')) cambios.nombre = nombre;
+    if (nota !== (f.nota || '')) cambios.nota = nota;
+    if (Object.keys(cambios).length) { Object.assign(f, cambios); encolar({ action: 'favorito.update', id: f.id, cambios }); }
+    confirmar(el, 'Guardado', () => { render(); if (el.isConnected && !$('hoja').hidden) hojaFavorito(f.id); });
+  },
+  'fav-usado'(el){
+    const f = D.favoritos.find(x => String(x.id) === el.dataset.id); if (!f) return;
+    const cambios = { usos: usos(f) + 1, ultimo_uso: hoy() };
+    Object.assign(f, cambios); encolar({ action: 'favorito.update', id: f.id, cambios });
+    confirmar(el, 'Usado hoy', () => { render(); if (el.isConnected && !$('hoja').hidden) hojaFavorito(f.id); });
+  },
+  'fav-armar'(el){ const f = D.favoritos.find(x => String(x.id) === el.dataset.id); if (f) abrirEnArmar(modoDeFav(f), outfitDeFav(f)); },
+  'fav-borrar'(el){ const f = D.favoritos.find(x => String(x.id) === el.dataset.id); if (!f) return; cerrarHoja(); quitarFav(f); render(); },
+  /* Inventario */
+  'inv-familia'(el){ const v = el.dataset.v; invBuscar = invBuscar.trim().toLowerCase() === v.toLowerCase() ? '' : v; render(); },
+  'inv-sub'(el){
+    const next = el.dataset.v || null;
+    if (next && !invSub) invScroll = window.scrollY;
+    invSub = next; invBuscar = ''; render();
+    window.scrollTo(0, next ? 0 : invScroll);
+  },
+  tengo(el){
+    const p = PID[el.dataset.id]; if (!p) return;
+    cambiarPrenda(p, { tengo: !p.tengo }); encender(el, p.tengo);
+    const est = $('pr-estado'); if (est) est.innerHTML = badgePrenda(p);
+    /* El interruptor de la hoja también actualiza su gemelo en la lista */
+    document.querySelectorAll(`#pantalla [data-a="tengo"][data-id="${CSS.escape(p.id)}"]`).forEach(x => encender(x, p.tengo));
+    pintarCuentas();
+    if (el.closest('#hoja')) { if (invSub) render(); else { const r = $('resumen'); if (r) r.outerHTML = htmlResumen(); } return; }
+    /* En «Me falta» la lista no se reacomoda bajo tu dedo: la fila se marca y se reordena al volver */
+    if (tab === 'inventario' && invVista === 'falta' && !invSub) {
+      const f = el.closest('.fila'), s = f && f.querySelector('.sub');
+      if (f) f.classList.toggle('hecha', p.tengo);
+      if (s) { if (!s.dataset.orig) s.dataset.orig = s.textContent; s.textContent = p.tengo ? '✓ Ya la tienes' : s.dataset.orig; }
+      const r = $('resumen'); if (r) r.outerHTML = htmlResumen();
+      return;
+    }
+    const r = $('resumen'); if (r) r.outerHTML = htmlResumen();
+  },
+  disp(el){ const p = PID[el.dataset.id]; if (!p) return; cambiarPrenda(p, { disponible: !p.disponible }); encender(el, p.disponible); const est = $('pr-estado'); if (est) est.innerHTML = badgePrenda(p); refrescarInventario(); pintarCuentas(); },
+  editar(el){ hojaPrenda(el.dataset.id); },
+  'guardar-prenda'(el){
+    const p = PID[el.dataset.id]; if (!p) return;
+    const cambios = {}, pon = (campo, v) => { if (v !== (p[campo] == null ? '' : p[campo])) cambios[campo] = v; };
+    const hex = $('f-hex').value.trim().toUpperCase(), hex2 = $('f-hex2') ? $('f-hex2').value.trim().toUpperCase() : null;
+    if ((hex && !hexOk(hex)) || (hex2 && !hexOk(hex2))) { toast('El color va en formato HEX, por ejemplo #1F5560'); return; }
+    const nombre = $('f-nombre').value.trim(); if (!nombre) { toast('La prenda necesita un nombre'); return; }
+    pon('nombre', nombre);
+    /* El HEX se compara sin importar mayúsculas: no se reenvía si solo cambió la forma de escribirlo */
+    if (!mismoHex(hex, p.hex)) cambios.hex = hex;
+    if (hex2 !== null && !mismoHex(hex2, p.hex2)) cambios.hex2 = hex2;
+    pon('familia', $('f-familia').value); pon('nota', $('f-nota').value.trim());
+    const niv = document.querySelector('#hoja [data-n="f-nivel"][aria-pressed="true"]');
+    if (niv) { const n = niv.dataset.v === '' ? '' : Number(niv.dataset.v); if (n !== (p.nivel === '' || p.nivel == null ? '' : Number(p.nivel))) cambios.nivel = n; }
+    if (Object.keys(cambios).length) cambiarPrenda(p, cambios);
+    confirmar(el, 'Guardado', () => { if (el.isConnected) cerrarHoja(); render(); });
+  },
+  /* Perfil */
+  'perf-sub'(el){
+    const next = el.dataset.v || null;
+    if (next && !perfSub) perfScroll = window.scrollY;
+    perfSub = next; render();
+    window.scrollTo(0, next ? 0 : perfScroll);
+  },
+  'pref-sw'(el){ const k = el.dataset.k, v = !si(pref[k]); ponerPref(k, v); encender(el, v); },
+  'cat-inv'(el){
+    const c = CAT[el.dataset.k]; if (!c) return;
+    c.usa_inventario = !c.usa_inventario; encolar({ action: 'categoria.update', clave: c.clave, cambios: { usa_inventario: c.usa_inventario } });
+    aplicarInventario(); az.listo = false; revalidar(); encender(el, c.usa_inventario);
+  },
+  'color-app'(el){ ponerPref('color_app', el.dataset.v); render(); },
+  'ver-color'(el){ perfSel = el.dataset.v; render(); },
+  'ver-estrella'(el){ perfScroll = window.scrollY; perfSel = el.dataset.v; perfSub = 'paleta'; render(); subir(); },
+  probador(){ hojaProbador(); },
+  'elegir-foto'(){ const inp = $('pr-foto'); if (inp) inp.click(); },
+  'editar-perfil'(el){ hojaTexto(el.dataset.k); },
+  'guardar-texto'(el){
+    const v = $('f-texto').value.trim();
+    if (v !== String(pref[el.dataset.k] == null ? '' : pref[el.dataset.k])) ponerPref(el.dataset.k, v);
+    confirmar(el, 'Guardado', () => { if (el.isConnected) cerrarHoja(); render(); });
+  },
+  'cambiar-url'(){ mostrarSetup(true); }
+};
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t) { irA(t.dataset.tab); return; }
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  const fn = ACC[el.dataset.a]; if (!fn) return;
+  /* Si una acción falla, la app sigue viva y avisa en vez de quedarse sin responder */
+  try { fn(el); } catch (err) { console.error(err); toast('Esa acción no se pudo completar. Si se repite, pulsa Actualizar.', 5000); }
+});
+/* Teclado en computadora: Esc cierra la ventana abierta */
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('hoja').hidden) { e.preventDefault(); cerrarHoja(); } });
+/* Dos pestañas del navegador abiertas a la vez: lo que cambia en una se refleja en la otra, sin duplicar envíos */
+window.addEventListener('storage', e => {
+  if (e.key === K.url) { API = ls.get(K.url); }
+  if (e.key === K.cola && !enviando) { const c = ls.get(K.cola); cola = Array.isArray(c) ? c : []; pintarSync(); }
+  if (e.key === K.datos && !enviando && $('hoja').hidden) {
+    const copia = ls.get(K.datos); if (!datosValidos(copia)) return;
+    const antes = D; D = normalizar(copia);
+    try { construir(); sincronizarAzar(); az.listo = false; revalidar(); render(); } catch (err) { console.error(err); D = antes; if (antes) { try { construir(); } catch (e2) {} } }
+  }
+});
+document.addEventListener('change', e => {
+  try {
+    if (e.target.id === 'pr-foto') { cargarFoto(e.target.files && e.target.files[0]); e.target.value = ''; return; }
+    const el = e.target.closest('[data-c]'); if (!el) return;
+    if (el.dataset.c === 'perfil') { ponerPref(el.dataset.k, el.value); render(); }
+  } catch (err) { console.error(err); toast('No se pudo aplicar ese cambio.', 4000); }
+});
+let rafColor = 0, hexPendiente = '';
+document.addEventListener('input', e => {
+  try {
+    const el = e.target;
+    /* Búsqueda del inventario: solo se redibuja la lista para no perder el teclado */
+    if (el.id === 'inv-buscar') {
+      invBuscar = el.value; const lista = $('inv-lista'); if (lista) lista.innerHTML = listaTengo();
+      const q = invBuscar.trim().toLowerCase(); document.querySelectorAll('.familias button').forEach(b => b.setAttribute('aria-pressed', String(q === b.dataset.v.toLowerCase())));
+      return;
+    }
+    /* El selector de color y la caja de texto HEX se mantienen iguales */
+    const par = el.dataset && el.dataset.par ? $(el.dataset.par) : null; if (!par) return;
+    let hex = '';
+    if (el.type === 'color') { hex = el.value.toUpperCase(); par.value = hex; }
+    else if (hexOk(el.value.trim())) { hex = el.value.trim().toUpperCase(); par.value = hex.toLowerCase(); }
+    if (hex && (el.id === 'pr-color' || el.id === 'pr-hex')) {
+      const m = $('pr-mira'); if (m) m.hidden = true;
+      hexPendiente = hex;
+      if (!rafColor) rafColor = requestAnimationFrame(() => { rafColor = 0; mostrarEvaluacion(hexPendiente); });
+    }
+  } catch (err) { console.error(err); }
+});
+window.addEventListener('error', e => { console.error('Error global:', e.error || e.message); });
+window.addEventListener('unhandledrejection', e => { console.error('Promesa sin capturar:', e.reason); });
+document.addEventListener('toggle', e => { if (e.target && e.target.dataset && e.target.dataset.det === 'hoy') verLecturaHoy = e.target.open; }, true);
+$('velo').addEventListener('click', cerrarHoja);
+$('setup-ok').addEventListener('click', conectar);
+$('setup-url').addEventListener('keydown', e => { if (e.key === 'Enter') conectar(); });
+$('setup-cancel').addEventListener('click', mostrarApp);
+/* Reintenta lo pendiente al recuperar señal o al volver a la app */
+window.addEventListener('online', vaciar);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) vaciar(); });
+
+/* Arranque: muestra la última copia guardada en el teléfono. Los datos nuevos de la hoja llegan con «Actualizar». */
+(function arrancar(){
+  if (!API) { mostrarSetup(false); return; }
+  const copia = ls.get(K.datos);
+  /* Si la copia guardada está dañada, no se usa: se vuelve a leer la hoja */
+  if (datosValidos(copia)) {
+    try { D = normalizar(copia); construir(); preferenciasIniciales(); revalidar(); mostrarApp(); vaciar(); return; }
+    catch (e) { console.error(e); D = null; }
+  }
+  $('setup').hidden = true; $('app').hidden = false;
+  $('pantalla').innerHTML = '<div class="vacio" style="margin-top:20vh"><p class="h2">Cargando tu clóset…</p>Leyendo los datos de Google Sheets.</div>';
+  apiLeer(API, 'load').then(d => { if (!datosValidos(d)) throw new Error((d && d.error) || 'NO_JSON'); usarDatos(d); preferenciasIniciales(); revalidar(); render(); })
+    .catch(e => { mostrarSetup(false); $('setup-err').textContent = textoError(e); });
+})();
+
+/* Copia sin conexión: sw.js guarda la página para que la app abra sin señal (solo en https, no como archivo local). */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>
