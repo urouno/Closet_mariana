@@ -1,13 +1,13 @@
 {
-  "name": "Mi clóset",
-  "short_name": "Mi clóset",
-  "description": "Tu estilista de color y combinaciones de outfits",
+  "name": "Clóset de Mariana",
+  "short_name": "Clóset Mariana",
+  "description": "Tu estilista de color · Otoño cálido",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#FBF8F4",
-  "theme_color": "#8A3C2A",
+  "theme_color": "#B85C38",
   "icons": [
     {
       "src": "icono.png",
