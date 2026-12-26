@@ -97,6 +97,8 @@ function doPost(e) {
 function ejecutarOp_(ss, op) {
   if (!op || !op.action) return { ok: false, error: 'Operación sin acción' };
   switch (op.action) {
+    case 'prenda.add':
+      return agregarPrenda_(ss, op);
     case 'prenda.update':
       return actualizarPorClave_(ss, HOJAS.prendas, 'id', op.id, op.cambios || {});
     case 'categoria.update':
@@ -121,6 +123,60 @@ function mapaColumnas_(sh) {
   const idx = {};
   cols.forEach((c, i) => { if (c) idx[c] = i; });
   return { cols: cols, idx: idx };
+}
+
+function escribirFilaLibre_(sh, colClaveIdx, fila) {
+  const lastRow = sh.getLastRow();
+  if (lastRow >= 2 && colClaveIdx != null) {
+    const claves = sh.getRange(2, colClaveIdx + 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < claves.length; i++) {
+      if (claves[i][0] === '' || claves[i][0] === null) {
+        sh.getRange(i + 2, 1, 1, fila.length).setValues([fila]);
+        return;
+      }
+    }
+  }
+  sh.appendRow(fila);
+}
+
+function agregarPrenda_(ss, op) {
+  const p = op.prenda || {};
+  if (!p.id || !p.categoria || !p.nombre) return { ok: false, error: 'Faltan datos de la prenda' };
+  const shP = ss.getSheetByName(HOJAS.prendas);
+  if (!shP) return { ok: false, error: 'No existe la hoja Prendas' };
+  const { cols, idx } = mapaColumnas_(shP);
+  if (idx.id != null && shP.getLastRow() >= 2) {
+    const ids = shP.getRange(2, idx.id + 1, shP.getLastRow() - 1, 1).getValues();
+    for (let i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === String(p.id)) return { ok: true };
+    }
+  }
+  const fila = cols.map(c => p[c] != null ? p[c] : '');
+  escribirFilaLibre_(shP, idx.id, fila);
+
+  if (Array.isArray(op.combinaciones) && op.combinaciones.length) {
+    const shC = ss.getSheetByName(HOJAS.combinaciones);
+    if (shC) {
+      const mC = mapaColumnas_(shC);
+      const filasC = op.combinaciones.map(c => mC.cols.map(col => c[col] != null ? c[col] : ''));
+      if (filasC.length) {
+        shC.getRange(shC.getLastRow() + 1, 1, filasC.length, mC.cols.length).setValues(filasC);
+      }
+    }
+  }
+
+  if (Array.isArray(op.reglas) && op.reglas.length) {
+    const shR = ss.getSheetByName(HOJAS.reglas);
+    if (shR) {
+      const mR = mapaColumnas_(shR);
+      const filasR = op.reglas.map(r => mR.cols.map(col => r[col] != null ? r[col] : ''));
+      if (filasR.length) {
+        shR.getRange(shR.getLastRow() + 1, 1, filasR.length, mR.cols.length).setValues(filasR);
+      }
+    }
+  }
+
+  return { ok: true };
 }
 
 function actualizarPorClave_(ss, nombreHoja, colClave, valorClave, cambios) {
